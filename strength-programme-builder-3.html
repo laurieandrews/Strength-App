@@ -1,0 +1,2665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script>
+  window.addEventListener('error', function (e) {
+    var box = document.getElementById('jsErrorBox');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'jsErrorBox';
+      box.style.cssText = 'margin:16px;padding:16px;background:#fef2f2;border:2px solid #fca5a5;border-radius:8px;color:#7f1d1d;font-family:monospace;font-size:12px;white-space:pre-wrap;';
+      document.body.insertBefore(box, document.body.firstChild);
+    }
+    box.style.display = 'block';
+    box.textContent += 'JS Error: ' + e.message + '\n  at ' + (e.filename || 'inline') + ':' + e.lineno + ':' + e.colno + '\n\n';
+  });
+  window.__debugSteps = [];
+  window.__debug = function (msg) {
+    window.__debugSteps.push(msg);
+    var d = document.getElementById('debugBox');
+    if (d) d.textContent = 'DEBUG:\n' + window.__debugSteps.join('\n');
+  };
+</script>
+<title>S&C Programme Builder – Football</title>
+<style>
+  :root {
+    --primary: #1a2744;
+    --accent: #e8462a;
+    --accent2: #f0a500;
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --border: #e2e8f0;
+    --success: #16a34a;
+    --radius: 12px;
+    --shadow: 0 2px 16px rgba(26,39,68,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ── HEADER ── */
+  .app-header {
+    background: var(--primary);
+    color: white;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+  .app-logo {
+    width: 40px; height: 40px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 18px; color: white; letter-spacing: -1px;
+  }
+  .app-title { font-size: 18px; font-weight: 700; }
+  .app-subtitle { font-size: 12px; color: #93a3b8; margin-top: 1px; }
+  .header-actions { margin-left: auto; display: flex; gap: 10px; }
+  .btn-icon {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+  .btn-icon:hover { background: rgba(255,255,255,0.2); }
+
+  /* ── SMALL SCREEN FIXES (iPhone SE etc.) ── */
+  @media (max-width: 430px) {
+    .app-header {
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      row-gap: 10px;
+    }
+    .app-subtitle { display: none; }
+    .header-actions {
+      margin-left: 0;
+      width: 100%;
+      justify-content: stretch;
+    }
+    .header-actions .btn-icon {
+      flex: 1;
+      text-align: center;
+      padding: 10px 6px;
+      font-size: 12px;
+    }
+    .mode-bar {
+      flex-wrap: wrap;
+      padding: 8px 10px;
+    }
+    .mode-tab {
+      flex: 1 1 calc(50% - 6px);
+      padding: 10px 8px;
+      font-size: 12px;
+      text-align: center;
+      white-space: normal;
+      line-height: 1.3;
+    }
+  }
+
+  /* ── WIZARD PROGRESS ── */
+  .wizard-progress {
+    background: white;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .wizard-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: background 0.2s;
+  }
+  .wizard-step:hover { background: var(--bg); }
+  .wizard-step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    background: var(--border);
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .wizard-step.active .wizard-step-num { background: var(--accent); color: white; }
+  .wizard-step.done .wizard-step-num { background: var(--success); color: white; }
+  .wizard-step-label { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .wizard-step.active .wizard-step-label { color: var(--text); }
+  .wizard-step.done .wizard-step-label { color: var(--success); }
+  .wizard-sep { width: 24px; height: 2px; background: var(--border); flex-shrink: 0; }
+  .wizard-sep.done { background: var(--success); }
+
+  /* ── CONTENT ── */
+  .content { max-width: 900px; margin: 0 auto; padding: 28px 20px; }
+  .section-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; color: var(--primary); }
+  .section-sub { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title-icon {
+    width: 28px; height: 28px;
+    background: var(--primary);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  /* ── FORM ELEMENTS ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) {
+    .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1/-1; }
+  label { font-size: 13px; font-weight: 600; color: var(--text); }
+  input, select, textarea {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    background: white;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(26,39,68,0.10);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* ── OPTION CARDS ── */
+  .option-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .option-card {
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    background: white;
+  }
+  .option-card:hover { border-color: var(--primary); background: #f8faff; }
+  .option-card.selected { border-color: var(--accent); background: #fff5f3; }
+  .option-card-icon { font-size: 28px; margin-bottom: 8px; }
+  .option-card-label { font-size: 13px; font-weight: 700; }
+  .option-card-desc { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #c93820; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(232,70,42,0.35); }
+  .btn-secondary { background: var(--primary); color: white; }
+  .btn-secondary:hover { background: #253060; transform: translateY(-1px); }
+  .btn-outline { background: white; color: var(--primary); border: 2px solid var(--primary); }
+  .btn-outline:hover { background: var(--primary); color: white; }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { background: var(--bg); color: var(--text); }
+  .btn-row { display: flex; gap: 12px; margin-top: 24px; justify-content: flex-end; }
+
+  /* ── EXERCISE SELECTION ── */
+  .ex-category { margin-bottom: 20px; }
+  .ex-category-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    padding: 10px 14px;
+    background: var(--bg);
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+  }
+  .ex-category-header:hover { border-color: var(--primary); }
+  .ex-category-name { font-size: 14px; font-weight: 700; color: var(--primary); }
+  .ex-category-count { margin-left: auto; font-size: 12px; color: var(--muted); }
+  .ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .ex-card {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    background: white;
+    transition: all 0.15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .ex-card:hover { border-color: var(--primary); background: #f8faff; }
+  .ex-card.selected { border-color: var(--accent); background: #fff5f3; }
+  .ex-card-check {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    transition: all 0.15s;
+  }
+  .ex-card.selected .ex-card-check { background: var(--accent); border-color: var(--accent); color: white; }
+  .ex-card-info { flex: 1; }
+  .ex-card-name { font-size: 13px; font-weight: 600; }
+  .ex-card-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+  .tag {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .tag-eq { background: #e0f2fe; color: #0369a1; }
+  .tag-level { background: #f0fdf4; color: #166534; }
+  .tag-muscle { background: #fdf4ff; color: #7c3aed; }
+
+  /* ── PROGRAMME VIEW ── */
+  .phase-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .phase-tab {
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 2px solid var(--border);
+    background: white;
+    transition: all 0.2s;
+  }
+  .phase-tab.active { border-color: var(--accent); background: var(--accent); color: white; }
+  .phase-tab:hover:not(.active) { border-color: var(--primary); }
+
+  .week-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .week-nav-btn {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: white;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    transition: all 0.2s;
+  }
+  .week-nav-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+  .week-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .week-label { font-size: 16px; font-weight: 800; color: var(--primary); }
+  .week-phase-badge {
+    margin-left: auto;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--accent2);
+    color: white;
+  }
+
+  .session-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .session-card {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .session-card-header {
+    background: var(--primary);
+    color: white;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .session-day-badge {
+    background: var(--accent);
+    border-radius: 6px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .session-name { font-size: 14px; font-weight: 700; }
+  .session-body { padding: 14px 16px; }
+  .ex-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .ex-row:last-child { border-bottom: none; }
+  .ex-row-num {
+    width: 20px; height: 20px;
+    background: var(--bg);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .ex-row-name { font-size: 13px; font-weight: 600; flex: 1; }
+  .ex-row-prescription { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .ex-row-note { font-size: 11px; color: var(--muted); font-style: italic; margin-left: 30px; margin-top: -4px; }
+
+  /* ── SUMMARY STATS ── */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  @media (max-width: 600px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+  .stat-card {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-value { font-size: 28px; font-weight: 900; color: var(--accent); }
+  .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+  /* ── ATHLETE HEADER ── */
+  .athlete-banner {
+    background: linear-gradient(135deg, var(--primary) 0%, #253a70 100%);
+    border-radius: var(--radius);
+    padding: 24px;
+    color: white;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .athlete-avatar {
+    width: 56px; height: 56px;
+    background: var(--accent);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 900;
+    flex-shrink: 0;
+  }
+  .athlete-name { font-size: 20px; font-weight: 800; }
+  .athlete-meta { font-size: 13px; color: #93a3b8; margin-top: 4px; }
+  .athlete-tags { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .athlete-tag {
+    background: rgba(255,255,255,0.15);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .edit-btn {
+    margin-left: auto;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  /* ── TECHNICAL MODEL ── */
+  .tech-overlay { position:fixed; inset:0; background:rgba(10,20,50,0.65); z-index:500; display:flex; align-items:flex-start; justify-content:center; padding:20px; overflow-y:auto; }
+  .tech-modal { background:white; border-radius:16px; max-width:720px; width:100%; box-shadow:0 24px 64px rgba(0,0,0,0.35); margin:auto; }
+  .tech-modal-head { background:var(--primary); color:white; padding:18px 22px; border-radius:16px 16px 0 0; display:flex; align-items:flex-start; gap:14px; }
+  .tech-modal-head-info { flex:1; }
+  .tech-modal-title { font-size:18px; font-weight:900; }
+  .tech-modal-sub { font-size:12px; color:#93a3b8; margin-top:4px; }
+  .tech-close { background:rgba(255,255,255,0.15); border:none; color:white; border-radius:8px; width:34px; height:34px; font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .tech-close:hover { background:rgba(255,255,255,0.3); }
+  .tech-body { padding:20px; }
+
+  .phase-strip { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; margin-bottom:20px; }
+  .phase-card { border:1.5px solid var(--border); border-radius:10px; overflow:hidden; }
+  .phase-card-head { background:var(--primary); color:white; padding:7px 12px; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; }
+  .phase-card-fig { background:#f8faff; padding:10px; display:flex; justify-content:center; align-items:center; min-height:110px; }
+  .phase-card-fig svg { max-height:120px; width:auto; display:block; }
+  .phase-card-body { padding:10px 12px; }
+  .phase-point { font-size:11px; color:var(--text); padding:3px 0; border-bottom:1px solid var(--border); display:flex; gap:7px; line-height:1.4; }
+  .phase-point:last-child { border-bottom:none; }
+  .phase-point::before { content:'▸'; color:var(--accent); font-size:9px; margin-top:2px; flex-shrink:0; }
+
+  .tech-section-title { font-size:13px; font-weight:800; color:var(--primary); margin:16px 0 8px; display:flex; align-items:center; gap:8px; }
+  .jt { width:100%; border-collapse:collapse; font-size:11px; margin-bottom:16px; }
+  .jt th { background:var(--primary); color:white; padding:6px 10px; text-align:left; font-weight:700; }
+  .jt td { padding:6px 10px; border-bottom:1px solid var(--border); }
+  .jt tr:nth-child(even) td { background:#f8faff; }
+  .error-chip { display:inline-flex; align-items:center; gap:5px; background:#fff1f0; border:1px solid #fca5a5; color:#991b1b; font-size:11px; padding:4px 10px; border-radius:20px; margin:3px; font-weight:600; }
+
+  /* Programme tracks */
+  .track-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; }
+  .track-bw { background:#dcfce7; color:#14532d; }
+  .track-db { background:#dbeafe; color:#1e3a8a; }
+  .track-bb { background:#fef3c7; color:#713f12; }
+
+  /* ── MODE SWITCHER ── */
+  .mode-bar {
+    background: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .mode-tab {
+    padding: 7px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid rgba(255,255,255,0.25);
+    color: rgba(255,255,255,0.7);
+    background: transparent;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .mode-tab:hover { background: rgba(255,255,255,0.1); color: white; }
+  .mode-tab.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  /* ── IPP STYLES ── */
+  .ipp-hero {
+    background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%);
+    color: white;
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ipp-hero::after {
+    content: '⚽';
+    position: absolute;
+    right: 24px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 72px;
+    opacity: 0.15;
+  }
+  .ipp-hero-title { font-size: 24px; font-weight: 900; margin-bottom: 6px; }
+  .ipp-hero-sub { font-size: 14px; color: rgba(255,255,255,0.8); max-width: 520px; }
+  .ipp-hero-badges { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .ipp-hero-badge {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .prog-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  @media(max-width:600px) { .prog-selector { grid-template-columns: 1fr; } }
+  .prog-card {
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+  }
+  .prog-card:hover { border-color: #047857; box-shadow: 0 4px 16px rgba(4,120,87,0.15); }
+  .prog-card.selected { border-color: #047857; background: #f0fdf4; }
+  .prog-card-title { font-size: 16px; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+  .prog-card-sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .prog-card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .prog-card-tag { background: #dcfce7; color: #15803d; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+
+  .ipp-phase-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    cursor: pointer;
+  }
+  .ipp-phase-header.running { background: linear-gradient(90deg, #1e40af, #2563eb); color: white; }
+  .ipp-phase-header.strength { background: linear-gradient(90deg, #7c2d12, #c2410c); color: white; }
+  .ipp-phase-header.plyometric { background: linear-gradient(90deg, #14532d, #15803d); color: white; }
+  .ipp-phase-header.stretch { background: linear-gradient(90deg, #4c1d95, #7c3aed); color: white; }
+  .ipp-phase-header.agility { background: linear-gradient(90deg, #713f12, #b45309); color: white; }
+  .ipp-phase-header.warmup { background: linear-gradient(90deg, #164e63, #0e7490); color: white; }
+  .ipp-phase-num { font-size: 22px; font-weight: 900; opacity: 0.8; }
+  .ipp-phase-title { font-size: 15px; font-weight: 800; }
+  .ipp-phase-meta { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+  .ipp-phase-duration { margin-left: auto; font-size: 13px; font-weight: 700; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; white-space: nowrap; }
+
+  .ipp-ex-card {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .ipp-ex-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .ipp-ex-num {
+    width: 32px; height: 32px;
+    background: var(--primary);
+    color: white;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 14px;
+    flex-shrink: 0;
+  }
+  .ipp-ex-name { font-size: 14px; font-weight: 800; color: var(--primary); flex: 1; }
+  .ipp-ex-muscle { font-size: 11px; color: var(--muted); }
+  .ipp-ex-time { font-size: 12px; color: var(--accent); font-weight: 700; white-space: nowrap; }
+  .ipp-ex-body { padding: 16px; }
+
+  .level-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+  .level-tab {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: white;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .level-tab.l1 { }
+  .level-tab.l1.active { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+  .level-tab.l2.active { background: #fef3c7; border-color: #d97706; color: #78350f; }
+  .level-tab.l3.active { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+  .level-tab:hover:not(.active) { border-color: var(--primary); }
+
+  .level-content { display: none; }
+  .level-content.active { display: block; }
+
+  .cue-list { list-style: none; padding: 0; }
+  .cue-list li {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    display: flex;
+    gap: 10px;
+  }
+  .cue-list li:last-child { border-bottom: none; }
+  .cue-list li::before { content: '▸'; color: var(--accent); font-size: 10px; margin-top: 3px; flex-shrink: 0; }
+
+  .error-list { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 12px 14px; margin-top: 10px; }
+  .error-list-title { font-size: 12px; font-weight: 700; color: #9a3412; margin-bottom: 6px; }
+  .error-list li { font-size: 12px; color: #7c2d12; padding: 3px 0; }
+
+  .dose-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--primary);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .ipp-print-header {
+    display: none;
+  }
+
+  /* age group selector */
+  .age-btn {
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 2px solid var(--border);
+    background: white;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .age-btn.active { background: #047857; border-color: #047857; color: white; }
+  .age-btn:hover:not(.active) { border-color: #047857; }
+
+  .evidence-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: #1e3a8a;
+    margin-top: 10px;
+  }
+  .evidence-box strong { display: block; margin-bottom: 2px; font-size: 13px; }
+
+  /* ── TECH MODAL ── */
+  .tech-overlay {
+    position: fixed; inset: 0; background: rgba(10,15,30,0.7);
+    z-index: 9999; display: flex; align-items: flex-start; justify-content: center;
+    padding: 24px 16px; overflow-y: auto;
+  }
+  .tech-modal {
+    background: white; border-radius: 16px; width: 100%; max-width: 960px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.35); overflow: hidden;
+  }
+  .tech-modal-head {
+    background: var(--primary); color: white;
+    padding: 20px 24px; display: flex; align-items: flex-start; gap: 12px;
+  }
+  .tech-modal-head-info { flex: 1; }
+  .tech-modal-title { font-size: 20px; font-weight: 700; }
+  .tech-modal-sub { font-size: 13px; color: #93a3b8; margin-top: 4px; }
+  .tech-close {
+    background: rgba(255,255,255,0.15); border: none; color: white;
+    width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .tech-body { padding: 24px; }
+  .tech-section-title { font-size: 14px; font-weight: 700; color: var(--primary); margin: 18px 0 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .tech-section-title:first-child { margin-top: 0; }
+  .phase-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .phase-card { border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .phase-card-head { background: var(--primary); color: white; font-size: 12px; font-weight: 700; padding: 8px 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .phase-card-fig { display: flex; align-items: center; justify-content: center; padding: 12px 8px 6px; background: #f8faff; min-height: 90px; }
+  .phase-card-body { padding: 10px 12px; }
+  .phase-point { font-size: 12px; color: var(--text); padding: 3px 0; border-bottom: 1px solid #f1f5f9; line-height: 1.4; }
+  .phase-point:last-child { border-bottom: none; }
+  .jt { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 12px; }
+  .jt th { background: #f1f5f9; padding: 7px 10px; text-align: left; font-weight: 700; color: var(--primary); border-bottom: 2px solid var(--border); }
+  .jt td { padding: 6px 10px; border-bottom: 1px solid #f1f5f9; }
+  .jt tr:last-child td { border-bottom: none; }
+  .error-chip { display: inline-block; background: #fff1f0; border: 1px solid #fca5a5; color: #991b1b; font-size: 12px; border-radius: 20px; padding: 3px 10px; margin: 3px 4px 3px 0; }
+  .track-badge { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 20px; padding: 4px 12px; margin-bottom: 12px; }
+  .track-bb { background: #fff7ed; color: #b45309; border: 1px solid #fed7aa; }
+  .track-db { background: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; }
+  .track-bw { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+  .tech-btn { background: none; border: 1.5px solid var(--accent); color: var(--accent); border-radius: 8px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .tech-btn:hover { background: var(--accent); color: white; }
+  .photo-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 16px; }
+  .photo-frame { flex-shrink: 0; border-radius: 8px; overflow: hidden; border: 2px solid var(--border); background: #f1f5f9; }
+  .photo-frame img { display: block; height: 160px; width: auto; max-width: 200px; object-fit: cover; }
+
+  /* ── PRINT ── */
+  @media print {
+    body { background: white; font-size: 11px; }
+    .app-header, .wizard-progress, .btn-row, .no-print, .phase-tabs, .week-nav, .mode-bar { display: none !important; }
+    .content { max-width: 100%; padding: 0; }
+    .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+    .session-grid { grid-template-columns: 1fr 1fr; }
+    .athlete-banner { background: var(--primary) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .session-card-header { background: var(--primary) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .print-all-weeks { display: block !important; }
+    .week-section { break-before: page; }
+    .week-section:first-child { break-before: auto; }
+    /* IPP print */
+    .ipp-print-header { display: block !important; margin-bottom: 16px; }
+    .ipp-phase-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
+    .ipp-ex-card { break-inside: avoid; }
+    .ipp-ex-body { display: block !important; }
+    .level-content { display: block !important; border-top: 1px solid #eee; padding-top: 6px; margin-top: 6px; }
+    .level-tab { display: none; }
+    .dose-badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .evidence-box { break-inside: avoid; }
+    .progress-bar-outer { display: none; }
+  }
+  .print-all-weeks { display: none; }
+
+  /* ── MISC ── */
+  .hidden { display: none !important; }
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+  .info-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #1e40af;
+    margin-bottom: 16px;
+  }
+  .info-box strong { display: block; margin-bottom: 4px; }
+  .select-all-btn {
+    font-size: 12px;
+    color: var(--accent);
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+  .progress-bar-outer {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .progress-bar-inner {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.4s;
+  }
+</style>
+</head>
+<body>
+
+<!-- APP HEADER -->
+<div class="app-header">
+  <div class="app-logo">S&C</div>
+  <div>
+    <div class="app-title">Programme Builder</div>
+    <div class="app-subtitle">Based on UKSCA Foundations of Strength & Conditioning</div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon no-print" onclick="newAthlete()">+ New Athlete</button>
+    <button class="btn-icon no-print" onclick="window.print()">🖨 Print / PDF</button>
+  </div>
+</div>
+
+<!-- MODE BAR -->
+<div class="mode-bar no-print">
+  <button class="mode-tab active" id="modeStrength" onclick="switchMode('strength')">🏋️ Strength Programme Builder</button>
+  <button class="mode-tab" id="modeIPP" onclick="switchMode('ipp')">⚽ Injury Prevention (Football)</button>
+</div>
+
+<!-- WIZARD PROGRESS -->
+<div class="wizard-progress no-print" id="wizardProgress">
+  <div class="wizard-step active" id="wstep-0" onclick="goToStep(0)">
+    <div class="wizard-step-num">1</div>
+    <div class="wizard-step-label">Athlete Profile</div>
+  </div>
+  <div class="wizard-sep" id="wsep-0"></div>
+  <div class="wizard-step" id="wstep-1" onclick="goToStep(1)">
+    <div class="wizard-step-num">2</div>
+    <div class="wizard-step-label">Goals & Training</div>
+  </div>
+  <div class="wizard-sep" id="wsep-1"></div>
+  <div class="wizard-step" id="wstep-2" onclick="goToStep(2)">
+    <div class="wizard-step-num">3</div>
+    <div class="wizard-step-label">Exercise Selection</div>
+  </div>
+  <div class="wizard-sep" id="wsep-2"></div>
+  <div class="wizard-step" id="wstep-3" onclick="goToStep(3)">
+    <div class="wizard-step-num">4</div>
+    <div class="wizard-step-label">Programme</div>
+  </div>
+</div>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar-outer no-print">
+  <div class="progress-bar-inner" id="progressBar" style="width:25%"></div>
+</div>
+
+<div id="debugBox" style="margin:16px;padding:12px;background:#eff6ff;border:2px solid #93c5fd;border-radius:8px;color:#1e3a8a;font-family:monospace;font-size:11px;white-space:pre-wrap;">DEBUG: (script not yet started)</div>
+<div id="jsErrorBox" style="display:none;margin:16px;padding:16px;background:#fef2f2;border:2px solid #fca5a5;border-radius:8px;color:#7f1d1d;font-family:monospace;font-size:12px;white-space:pre-wrap;"></div>
+<div class="content" id="appContent">
+  <!-- Steps rendered by JS -->
+</div>
+
+<script>if(window.__debug) window.__debug('CHECKPOINT 1: before UKSCA EXERCISE DATABASE');</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// UKSCA EXERCISE DATABASE
+// ═══════════════════════════════════════════════════════
+if (window.__debug) window.__debug('1. Script tag started executing');
+const EXERCISES = {
+  "Foundation: Squat": {
+    icon: "🦵", color: "#e8462a",
+    exercises: [
+      { id: "bw_squat_prisoner", name: "BW Squat – Prisoner", equipment: ["Bodyweight"], level: "Beginner", muscles: ["Quads","Glutes","Core"], category: "Squat", cues: "Hands behind head, elbows back. Drive through midfoot. Upright trunk." },
+      { id: "bw_squat_counterbalance", name: "BW Squat – Counter Balance", equipment: ["Bodyweight"], level: "Beginner", muscles: ["Quads","Glutes"], category: "Squat", cues: "Arms forward for balance. Shift weight to heels on descent." },
+      { id: "bw_squat_gorilla", name: "BW Squat – Gorilla", equipment: ["Bodyweight"], level: "Beginner", muscles: ["Quads","Glutes","Hip Flexors"], category: "Squat", cues: "Hold feet at bottom. Excellent hip mobility drill." },
+    ]
+  },
+  "Foundation: Hinge": {
+    icon: "🔄", color: "#7c3aed",
+    exercises: [
+      { id: "hip_hinge_hands_knees", name: "Hip Hinge – Hands on Knees", equipment: ["Bodyweight"], level: "Beginner", muscles: ["Hamstrings","Glutes","Erectors"], category: "Hinge", cues: "Slide hands down thighs. Maintain natural lumbar curve." },
+      { id: "hip_hinge_atwy", name: "Hip Hinge – A/T/W/Y", equipment: ["Bodyweight"], level: "Beginner", muscles: ["Posterior Chain","Scapular Stabilisers"], category: "Hinge", cues: "Hold hinge while moving arms through A, T, W, Y positions." },
+    ]
+  },
+  "Foundation: Lunge": {
+    icon: "👟", color: "#0369a1",
+    exercises: [
+      { id: "half_kneel_split_squat", name: "Half Kneeling Split Squat", equipment: ["Bodyweight"], level: "Beginner", muscles: ["Quads","Glutes","Hip Flexors"], category: "Lunge", cues: "Back knee just above floor. Upright trunk throughout." },
+      { id: "alt_linear_lunge", name: "Alternate Linear Lunge", equipment: ["Bodyweight"], level: "Beginner", muscles: ["Quads","Glutes","Hamstrings"], category: "Lunge", cues: "Long step forward. Push back to start position powerfully." },
+      { id: "lateral_lunge", name: "Lateral Lunge", equipment: ["Bodyweight"], level: "Beginner", muscles: ["Adductors","Glutes","Quads"], category: "Lunge", cues: "Step wide, foot 45°. Inside leg fully extended. Frontal plane control." },
+      { id: "rotating_lunge", name: "Rotating (135°) Lunge", equipment: ["Bodyweight"], level: "Intermediate", muscles: ["Glutes","Quads","Hip Rotators"], category: "Lunge", cues: "Transverse plane. Challenges hip mobility and deceleration." },
+      { id: "rev_crossover_lunge", name: "Reverse Crossover Lunge", equipment: ["Bodyweight"], level: "Intermediate", muscles: ["Glutes","Hip Rotators","Adductors"], category: "Lunge", cues: "Step behind and across. Improves femoral internal rotation." },
+    ]
+  },
+  "Foundation: Jump": {
+    icon: "⬆️", color: "#15803d",
+    exercises: [
+      { id: "jump_full_extension", name: "Jump to Full Extension", equipment: ["Bodyweight"], level: "Beginner", muscles: ["Quads","Glutes","Calves"], category: "Jump", cues: "Drive from triple flexion to full extension. No jump required initially." },
+      { id: "squat_jump_stick", name: "Squat Jump and Stick", equipment: ["Bodyweight"], level: "Beginner", muscles: ["Quads","Glutes","Core"], category: "Jump", cues: "Land softly, stick for 2 seconds. Absorb through ankle, knee, hip." },
+      { id: "cmj", name: "Countermovement Jump", equipment: ["Bodyweight"], level: "Intermediate", muscles: ["Quads","Glutes","Hamstrings"], category: "Jump", cues: "Rapid dip then drive. Maximise height. Soft landing." },
+    ]
+  },
+  "Foundation: Push": {
+    icon: "💪", color: "#b45309",
+    exercises: [
+      { id: "pushup", name: "Push-Up", equipment: ["Bodyweight"], level: "Beginner", muscles: ["Pecs","Triceps","Anterior Deltoid"], category: "Push", cues: "Rigid body plank. Elbows at ~45°. Full range." },
+      { id: "modified_pushup", name: "Modified Push-Up", equipment: ["Bodyweight"], level: "Beginner", muscles: ["Pecs","Triceps"], category: "Push", cues: "Knees down. Same trunk alignment as full push-up." },
+    ]
+  },
+  "Foundation: Pull": {
+    icon: "🤸", color: "#0e7490",
+    exercises: [
+      { id: "hang", name: "Dead Hang", equipment: ["Pull-Up Bar"], level: "Beginner", muscles: ["Lats","Grip","Shoulder Stabilisers"], category: "Pull", cues: "Straight arms. Depress and retract scapulae. Progress duration." },
+      { id: "monkey_bars", name: "Monkey Bar Progressions", equipment: ["Pull-Up Bar"], level: "Beginner", muscles: ["Lats","Biceps","Core"], category: "Pull", cues: "Controlled swing. Build shoulder mobility and grip strength." },
+    ]
+  },
+  "Strength: Bilateral Squat": {
+    icon: "🏋️", color: "#e8462a",
+    exercises: [
+      { id: "back_squat", name: "Back Squat", equipment: ["Barbell","Rack"], level: "Intermediate", muscles: ["Quads","Glutes","Hamstrings","Erectors"], category: "Squat", cues: "Hip crease below knee at depth. Knees track toes. Brace throughout." },
+      { id: "front_squat", name: "Front Squat", equipment: ["Barbell","Rack"], level: "Intermediate", muscles: ["Quads","Glutes","Core"], category: "Squat", cues: "Elbows high. More upright torso than back squat. Wrists relaxed." },
+      { id: "overhead_squat", name: "Overhead Squat", equipment: ["Barbell"], level: "Advanced", muscles: ["Quads","Glutes","Shoulders","Core"], category: "Squat", cues: "Bar above or behind crown. Wide grip. Extreme mobility requirement." },
+    ]
+  },
+  "Strength: Bilateral Hinge": {
+    icon: "⚡", color: "#7c3aed",
+    exercises: [
+      { id: "clean_deadlift", name: "Clean 1st Pull Deadlift", equipment: ["Barbell"], level: "Intermediate", muscles: ["Hamstrings","Glutes","Erectors","Traps"], category: "Hinge", cues: "Clean grip width. Bar over mid-foot. Knees push back as bar rises." },
+      { id: "trap_bar_deadlift", name: "Trap Bar Deadlift", equipment: ["Trap Bar"], level: "Beginner", muscles: ["Quads","Glutes","Hamstrings","Erectors"], category: "Hinge", cues: "More upright torso than barbell. Excellent for beginners. Neutral spine." },
+      { id: "rdl", name: "Romanian Deadlift (RDL)", equipment: ["Barbell","Dumbbells"], level: "Intermediate", muscles: ["Hamstrings","Glutes","Erectors"], category: "Hinge", cues: "Push hips back. Soft knee. Feel hamstring stretch. Control descent." },
+      { id: "modified_rdl", name: "Modified RDL", equipment: ["Barbell","Dumbbells"], level: "Beginner", muscles: ["Hamstrings","Glutes"], category: "Hinge", cues: "Greater knee bend than RDL. Good introduction to loaded hinge." },
+    ]
+  },
+  "Strength: Unilateral Lower": {
+    icon: "🦵", color: "#0369a1",
+    exercises: [
+      { id: "split_squat", name: "Split Squat", equipment: ["Barbell","Dumbbells"], level: "Intermediate", muscles: ["Quads","Glutes","Hip Flexors"], category: "Lunge", cues: "Front shin vertical. Rear knee just off floor. Even hip position." },
+      { id: "bulgarian_split_squat", name: "Bulgarian Split Squat", equipment: ["Bench","Barbell","Dumbbells"], level: "Intermediate", muscles: ["Quads","Glutes","Hip Flexors"], category: "Lunge", cues: "Rear foot elevated. Greater hip flexor stretch. Challenging balance." },
+      { id: "barbell_lunge", name: "Barbell Lunge", equipment: ["Barbell"], level: "Intermediate", muscles: ["Quads","Glutes","Hamstrings"], category: "Lunge", cues: "Barbell on back. Long step. Powerful return. Control throughout." },
+      { id: "step_up", name: "Step-Up", equipment: ["Box","Barbell","Dumbbells"], level: "Beginner", muscles: ["Quads","Glutes"], category: "Lunge", cues: "Drive through heel. Full extension at top. Control descent." },
+    ]
+  },
+  "Strength: Push / Press": {
+    icon: "🏋️‍♀️", color: "#b45309",
+    exercises: [
+      { id: "resisted_pushup", name: "Resisted Push-Up", equipment: ["Band"], level: "Intermediate", muscles: ["Pecs","Triceps","Deltoids"], category: "Push", cues: "Band across back. Same technique as standard push-up." },
+      { id: "bench_press", name: "Bench Press", equipment: ["Barbell","Bench"], level: "Intermediate", muscles: ["Pecs","Triceps","Anterior Deltoid"], category: "Push", cues: "Retract scapulae. Bar to sternum. Arch maintained. Drive through bar." },
+      { id: "db_bench_press", name: "Dumbbell Bench Press", equipment: ["Dumbbells","Bench"], level: "Beginner", muscles: ["Pecs","Triceps","Deltoids"], category: "Push", cues: "Greater range of motion than barbell. Good intro to pressing." },
+      { id: "strict_press_front", name: "Strict Press (Front)", equipment: ["Barbell"], level: "Intermediate", muscles: ["Deltoids","Triceps","Traps","Core"], category: "Push", cues: "From front rack. Lock out fully. Keep ribs down. No leg drive." },
+      { id: "strict_press_behind", name: "Strict Press (Behind)", equipment: ["Barbell"], level: "Advanced", muscles: ["Deltoids","Triceps","Traps"], category: "Push", cues: "Behind the neck. Requires excellent shoulder mobility. Brace trunk." },
+      { id: "landmine_press", name: "Landmine Strict Press (Half Kneeling)", equipment: ["Barbell","Landmine"], level: "Intermediate", muscles: ["Deltoids","Core","Triceps"], category: "Push", cues: "Half kneeling. Anti-rotation demand. Excellent for asymmetry correction." },
+      { id: "push_press", name: "Push Press", equipment: ["Barbell"], level: "Intermediate", muscles: ["Deltoids","Quads","Glutes","Triceps"], category: "Push", cues: "Dip and drive. Leg power transfers to bar. Lock out fully overhead." },
+    ]
+  },
+  "Strength: Pull / Row": {
+    icon: "🤸‍♂️", color: "#0e7490",
+    exercises: [
+      { id: "suspension_row", name: "Suspension Row", equipment: ["TRX/Rings"], level: "Beginner", muscles: ["Lats","Rhomboids","Biceps"], category: "Pull", cues: "Body straight. Pull chest to hands. Scapulae retract and depress." },
+      { id: "sa_suspension_row", name: "Single Arm Suspension Row", equipment: ["TRX/Rings"], level: "Intermediate", muscles: ["Lats","Rhomboids","Core"], category: "Pull", cues: "Anti-rotation demand. Body stays square. Pull to hip." },
+      { id: "inverted_row", name: "Inverted Row", equipment: ["Barbell","Rack"], level: "Beginner", muscles: ["Lats","Rhomboids","Biceps"], category: "Pull", cues: "Chest to bar. Rigid body. Feet elevated to progress." },
+      { id: "bent_over_row", name: "Bent Over Row", equipment: ["Barbell","Dumbbells"], level: "Intermediate", muscles: ["Lats","Rhomboids","Erectors","Biceps"], category: "Pull", cues: "Hinge position. Pull to hip/sternum. Retract scapulae at top." },
+      { id: "chinup", name: "Chin-Ups", equipment: ["Pull-Up Bar"], level: "Intermediate", muscles: ["Lats","Biceps","Core"], category: "Pull", cues: "Supinated grip. Full hang to chin over bar. Control descent." },
+      { id: "pullup", name: "Pull-Ups", equipment: ["Pull-Up Bar"], level: "Intermediate", muscles: ["Lats","Rhomboids","Core"], category: "Pull", cues: "Pronated grip. Depress scapulae first. Full range. No kipping." },
+      { id: "assisted_pullup", name: "Assisted Pull-Ups", equipment: ["Band","Machine"], level: "Beginner", muscles: ["Lats","Biceps"], category: "Pull", cues: "Band reduces load. Progressive reduction. Same technique as pull-up." },
+    ]
+  },
+  "Strength: Explosive": {
+    icon: "💥", color: "#15803d",
+    exercises: [
+      { id: "caber_toss", name: "Caber Toss (Medball)", equipment: ["Medicine Ball"], level: "Intermediate", muscles: ["Full Body","Triple Extension"], category: "Explosive", cues: "Vertical throw. Full extension. Maximise height." },
+      { id: "supine_chest_throw", name: "Supine Throw from Chest", equipment: ["Medicine Ball","Bench"], level: "Beginner", muscles: ["Pecs","Triceps"], category: "Explosive", cues: "Lying on bench. Explosive press. Catch ball with control." },
+      { id: "supine_oh_throw", name: "Supine Overhead Throw", equipment: ["Medicine Ball","Bench"], level: "Beginner", muscles: ["Lats","Core","Triceps"], category: "Explosive", cues: "Lying. Arms overhead. Explosive forward throw to partner/wall." },
+      { id: "rotational_throw", name: "Rotational Throw", equipment: ["Medicine Ball"], level: "Intermediate", muscles: ["Core Rotators","Hip Rotators","Shoulders"], category: "Explosive", cues: "Rotate from hips. Explosive release. Face wall at 90°." },
+    ]
+  },
+  "Strength: Trunk": {
+    icon: "🧱", color: "#1e40af",
+    exercises: [
+      { id: "deadbug", name: "Deadbug", equipment: ["Bodyweight"], level: "Beginner", muscles: ["Deep Core","Anterior Chain"], category: "Trunk", cues: "Lower back flat. Opposite arm/leg lower slowly. No spinal flexion." },
+      { id: "superman", name: "Superman", equipment: ["Bodyweight"], level: "Beginner", muscles: ["Erectors","Glutes","Posterior Chain"], category: "Trunk", cues: "Prone. Lift arms and legs. Hold 2–3 seconds. Squeeze glutes." },
+      { id: "barbell_rollout", name: "Barbell Roll-Out", equipment: ["Barbell"], level: "Advanced", muscles: ["Core","Lats","Shoulder Stabilisers"], category: "Trunk", cues: "Roll out with straight arms. Maintain spinal position. Return slowly." },
+      { id: "back_extension_hold", name: "Back Extension Hold", equipment: ["GHD","Bench"], level: "Beginner", muscles: ["Erectors","Glutes","Hamstrings"], category: "Trunk", cues: "Hold neutral or extended position. Isometric. Progress duration." },
+      { id: "back_extension", name: "Back Extension", equipment: ["GHD","Bench"], level: "Intermediate", muscles: ["Erectors","Glutes","Hamstrings"], category: "Trunk", cues: "Dynamic. Control throughout full range. Add load to progress." },
+      { id: "side_plank", name: "Side Plank", equipment: ["Bodyweight"], level: "Beginner", muscles: ["Obliques","Glute Med","Lateral Chain"], category: "Trunk", cues: "Straight line hip to heel. Hip drive for progressions." },
+      { id: "nordic", name: "Nordic Hamstring Curl", equipment: ["Partner","GHD"], level: "Advanced", muscles: ["Hamstrings","Glutes","Core"], category: "Trunk", cues: "Partner holds ankles. Slow eccentric controlled descent. Strong injury prevention." },
+      { id: "farmers_walk", name: "Farmers Walk / Suitcase Carry", equipment: ["Dumbbells","Kettlebells","Barbell"], level: "Beginner", muscles: ["Core","Traps","Grip","Glutes"], category: "Trunk", cues: "Tall posture. Shoulders level. Suitcase = unilateral anti-lateral flexion." },
+    ]
+  }
+};
+
+
+</script>
+<script>if(window.__debug) window.__debug('CHECKPOINT 2: before PERIODISATION LOGIC');</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// PERIODISATION LOGIC
+// ═══════════════════════════════════════════════════════
+const PHASES = {
+  anatomical_adaptation: {
+    name: "Anatomical Adaptation",
+    abbr: "AA",
+    weeks: [1,2,3,4],
+    sets: "2–3",
+    reps: "15–20",
+    intensity: "40–60% 1RM",
+    rest: "30–60s",
+    tempo: "3-1-2",
+    description: "Build movement quality, tissue tolerance and work capacity. Focus on technique."
+  },
+  hypertrophy: {
+    name: "Hypertrophy / Strength Endurance",
+    abbr: "HYP",
+    weeks: [5,6,7,8],
+    sets: "3–4",
+    reps: "8–12",
+    intensity: "65–75% 1RM",
+    rest: "60–90s",
+    tempo: "3-0-1",
+    description: "Increase muscle cross-sectional area and work capacity at higher loads."
+  },
+  basic_strength: {
+    name: "Basic Strength",
+    abbr: "STR",
+    weeks: [9,10,11,12],
+    sets: "4–5",
+    reps: "4–6",
+    intensity: "80–90% 1RM",
+    rest: "2–3 min",
+    tempo: "2-1-1",
+    description: "Develop maximal force production. Neural adaptations dominate."
+  }
+};
+
+const POWER_PHASES = {
+  anatomical_adaptation: {
+    name: "General Conditioning",
+    abbr: "GEN",
+    weeks: [1,2,3,4],
+    sets: "2–3",
+    reps: "12–15",
+    intensity: "40–55% 1RM",
+    rest: "60s",
+    tempo: "3-1-2",
+    description: "Develop movement quality and aerobic base. Introduce jumping/throwing."
+  },
+  hypertrophy: {
+    name: "Strength Foundation",
+    abbr: "STR",
+    weeks: [5,6,7,8],
+    sets: "3–4",
+    reps: "6–8",
+    intensity: "70–80% 1RM",
+    rest: "2 min",
+    tempo: "2-0-1",
+    description: "Build the strength base needed to express power."
+  },
+  basic_strength: {
+    name: "Power Development",
+    abbr: "PWR",
+    weeks: [9,10,11,12],
+    sets: "3–5",
+    reps: "3–5",
+    intensity: "30–40% 1RM (explosive) / 85–95% (strength)",
+    rest: "3 min",
+    tempo: "1-0-X",
+    description: "Maximal rate of force development. Explosive intent on every rep."
+  }
+};
+
+
+</script>
+<script>if(window.__debug) window.__debug('CHECKPOINT 3: before APP STATE');</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════════════════════════
+if (window.__debug) window.__debug('2. EXERCISES data loaded, reached state definition');
+let state = {
+  step: 0,
+  athlete: {},
+  training: {},
+  selectedExercises: [],
+  programme: null,
+  currentWeek: 1,
+};
+
+
+</script>
+<script>if(window.__debug) window.__debug('CHECKPOINT 4: before WIZARD NAVIGATION');</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// WIZARD NAVIGATION
+// ═══════════════════════════════════════════════════════
+function goToStep(n) {
+  if (n > state.step) return; // Can't skip forward
+  state.step = n;
+  renderStep();
+}
+
+function nextStep() {
+  if (!validateCurrentStep()) return;
+  state.step++;
+  renderStep();
+  window.scrollTo(0, 0);
+}
+
+function prevStep() {
+  state.step--;
+  renderStep();
+  window.scrollTo(0, 0);
+}
+
+function updateWizardUI() {
+  for (let i = 0; i < 4; i++) {
+    const el = document.getElementById(`wstep-${i}`);
+    const sep = document.getElementById(`wsep-${i}`);
+    el.className = 'wizard-step';
+    if (i < state.step) { el.classList.add('done'); if(sep) sep.className='wizard-sep done'; }
+    else if (i === state.step) el.classList.add('active');
+    else { if(sep) sep.className='wizard-sep'; }
+  }
+  const pct = ((state.step + 1) / 4) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function renderStep() {
+  if (window.__debug) window.__debug('3. renderStep() called, step=' + state.step);
+  try {
+    updateWizardUI();
+    if (window.__debug) window.__debug('4. updateWizardUI() done');
+    const content = document.getElementById('appContent');
+    if (window.__debug) window.__debug('5. appContent element found: ' + !!content);
+    if (state.step === 0) content.innerHTML = renderStep0();
+    else if (state.step === 1) content.innerHTML = renderStep1();
+    else if (state.step === 2) content.innerHTML = renderStep2();
+    else if (state.step === 3) { generateProgramme(); content.innerHTML = renderStep3(); }
+    if (window.__debug) window.__debug('6. innerHTML set, length=' + content.innerHTML.length);
+    attachStepEvents();
+    if (window.__debug) window.__debug('7. attachStepEvents() done - SUCCESS');
+  } catch (err) {
+    if (window.__debug) window.__debug('ERROR in renderStep: ' + err.message + '\n' + (err.stack || ''));
+    var box = document.getElementById('jsErrorBox');
+    if (box) { box.style.display = 'block'; box.textContent += 'Caught in renderStep: ' + err.message + '\n' + (err.stack || '') + '\n\n'; }
+  }
+}
+
+function validateCurrentStep() {
+  if (state.step === 0) {
+    const name = document.getElementById('f_name')?.value?.trim();
+    const sport = document.getElementById('f_sport')?.value?.trim();
+    if (!name) { alert('Please enter the athlete name.'); return false; }
+    if (!sport) { alert('Please enter the sport or activity.'); return false; }
+    state.athlete = {
+      name, sport,
+      age: document.getElementById('f_age')?.value,
+      sex: document.getElementById('f_sex')?.value,
+      experience: document.getElementById('f_experience')?.value,
+      notes: document.getElementById('f_notes')?.value
+    };
+  }
+  if (state.step === 1) {
+    state.training = {
+      goal: document.querySelector('.option-card.selected[data-goal]')?.dataset.goal || 'strength',
+      daysPerWeek: parseInt(document.getElementById('f_days')?.value) || 3,
+      sessionDuration: document.getElementById('f_duration')?.value || '60',
+      equipment: Array.from(document.querySelectorAll('input[name="equipment"]:checked')).map(e => e.value),
+    };
+    if (state.training.equipment.length === 0) {
+      alert('Please select at least one equipment option.'); return false;
+    }
+  }
+  if (state.step === 2) {
+    state.selectedExercises = Array.from(document.querySelectorAll('.ex-card.selected')).map(el => el.dataset.exId);
+    if (state.selectedExercises.length < 3) {
+      alert('Please select at least 3 exercises.'); return false;
+    }
+  }
+  return true;
+}
+
+
+</script>
+<script>if(window.__debug) window.__debug('CHECKPOINT 5: before STEP 0 – ATHLETE PROFILE');</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// STEP 0 – ATHLETE PROFILE
+// ═══════════════════════════════════════════════════════
+function renderStep0() {
+  return `
+  <div class="section-title">Athlete Profile</div>
+  <div class="section-sub">Enter the athlete's details to personalise the programme.</div>
+  <div class="card">
+    <div class="card-title"><span class="card-title-icon">👤</span> Personal Details</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" id="f_name" placeholder="e.g. Alex Johnson" value="${state.athlete.name||''}">
+      </div>
+      <div class="form-group">
+        <label>Age</label>
+        <input type="number" id="f_age" placeholder="e.g. 24" min="10" max="100" value="${state.athlete.age||''}">
+      </div>
+      <div class="form-group">
+        <label>Biological Sex</label>
+        <select id="f_sex">
+          <option value="">Prefer not to say</option>
+          <option value="Male" ${state.athlete.sex==='Male'?'selected':''}>Male</option>
+          <option value="Female" ${state.athlete.sex==='Female'?'selected':''}>Female</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Sport / Activity *</label>
+        <input type="text" id="f_sport" placeholder="e.g. Rugby Union, Cycling, General Fitness" value="${state.athlete.sport||''}">
+      </div>
+      <div class="form-group full">
+        <label>Training Experience</label>
+        <select id="f_experience">
+          <option value="beginner" ${state.athlete.experience==='beginner'?'selected':''}>Beginner – Less than 1 year structured training</option>
+          <option value="intermediate" ${state.athlete.experience==='intermediate'?'selected':''}>Intermediate – 1–3 years structured training</option>
+          <option value="advanced" ${state.athlete.experience==='advanced'?'selected':''}>Advanced – 3+ years structured training</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Notes (injuries, preferences, context)</label>
+        <textarea id="f_notes" placeholder="e.g. Previous right knee ACL, prefers lower body emphasis, competes in January...">${state.athlete.notes||''}</textarea>
+      </div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="nextStep()">Continue →</button>
+  </div>`;
+}
+
+
+</script>
+<script>if(window.__debug) window.__debug('CHECKPOINT 6: before STEP 1 – GOALS & TRAINING PARAMETERS');</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// STEP 1 – GOALS & TRAINING PARAMETERS
+// ═══════════════════════════════════════════════════════
+function renderStep1() {
+  const equipAll = ["Bodyweight","Dumbbells","Barbells","Trap Bar","Pull-Up Bar","TRX/Rings","Kettlebells","Medicine Ball","Bench","Rack","GHD","Band","Box","Landmine"];
+  const currentEquip = state.training.equipment || ["Bodyweight"];
+  const currentGoal = state.training.goal || '';
+  return `
+  <div class="section-title">Goals & Training Parameters</div>
+  <div class="section-sub">Define what this 12-week programme is working towards.</div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-title-icon">🎯</span> Primary Training Goal</div>
+    <div class="option-grid">
+      <div class="option-card ${currentGoal==='strength'?'selected':''}" data-goal="strength" onclick="selectGoal(this)">
+        <div class="option-card-icon">🏋️</div>
+        <div class="option-card-label">Maximal Strength</div>
+        <div class="option-card-desc">Develop force production. Low reps, high intensity progression.</div>
+      </div>
+      <div class="option-card ${currentGoal==='hypertrophy'?'selected':''}" data-goal="hypertrophy" onclick="selectGoal(this)">
+        <div class="option-card-icon">💪</div>
+        <div class="option-card-label">Hypertrophy</div>
+        <div class="option-card-desc">Increase muscle mass. Moderate reps and volume focus.</div>
+      </div>
+      <div class="option-card ${currentGoal==='power'?'selected':''}" data-goal="power" onclick="selectGoal(this)">
+        <div class="option-card-icon">⚡</div>
+        <div class="option-card-label">Power & Athleticism</div>
+        <div class="option-card-desc">Rate of force development. Build strength then convert to power.</div>
+      </div>
+      <div class="option-card ${currentGoal==='general'?'selected':''}" data-goal="general" onclick="selectGoal(this)">
+        <div class="option-card-icon">🏃</div>
+        <div class="option-card-label">General Fitness</div>
+        <div class="option-card-desc">Balanced conditioning. Foundation movements and work capacity.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-title-icon">📅</span> Training Schedule</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Training Days per Week</label>
+        <select id="f_days">
+          <option value="2" ${state.training.daysPerWeek==2?'selected':''}>2 days/week</option>
+          <option value="3" ${(state.training.daysPerWeek==3||!state.training.daysPerWeek)?'selected':''}>3 days/week</option>
+          <option value="4" ${state.training.daysPerWeek==4?'selected':''}>4 days/week</option>
+          <option value="5" ${state.training.daysPerWeek==5?'selected':''}>5 days/week</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Session Duration</label>
+        <select id="f_duration">
+          <option value="45" ${state.training.sessionDuration==='45'?'selected':''}>45 minutes</option>
+          <option value="60" ${(state.training.sessionDuration==='60'||!state.training.sessionDuration)?'selected':''}>60 minutes</option>
+          <option value="75" ${state.training.sessionDuration==='75'?'selected':''}>75 minutes</option>
+          <option value="90" ${state.training.sessionDuration==='90'?'selected':''}>90 minutes</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="card-title-icon">🏗️</span> Available Equipment</div>
+    <div class="info-box"><strong>Select all equipment available to the athlete.</strong>This will filter the exercise library in the next step.</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">
+      ${equipAll.map(eq => `
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;background:white;transition:all 0.15s;"
+               onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">
+          <input type="checkbox" name="equipment" value="${eq}" ${currentEquip.includes(eq)?'checked':''} style="width:16px;height:16px;accent-color:var(--accent)">
+          <span style="font-size:13px;font-weight:600;">${eq}</span>
+        </label>`).join('')}
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-ghost" onclick="prevStep()">← Back</button>
+    <button class="btn btn-primary" onclick="nextStep()">Continue →</button>
+  </div>`;
+}
+
+function selectGoal(el) {
+  document.querySelectorAll('.option-card[data-goal]').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+
+</script>
+<script>if(window.__debug) window.__debug('CHECKPOINT 7: before STEP 2 – EXERCISE SELECTION');</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// STEP 2 – EXERCISE SELECTION
+// ═══════════════════════════════════════════════════════
+function renderStep2() {
+  const equip = state.training.equipment || [];
+  const level = state.athlete.experience || 'beginner';
+  const levelOrder = { beginner: 0, intermediate: 1, advanced: 2 };
+  const userLevel = levelOrder[level] || 0;
+  const goal = state.training.goal || 'strength';
+
+  // Auto-select recommended exercises based on goal + level + equipment
+  const recommended = getRecommendedExercises(goal, level, equip);
+
+  let html = `
+  <div class="section-title">Exercise Selection</div>
+  <div class="section-sub">Choose exercises for this programme. Recommended selections are pre-ticked based on the athlete's profile.</div>
+  <div class="info-box">
+    <strong>UKSCA Technical Models</strong>
+    Exercises are drawn from Section 6 (Foundation Movements) and Section 7 (Strength-Based Training) of the UKSCA Foundations manual.
+    Exercises requiring unavailable equipment are greyed out.
+  </div>`;
+
+  for (const [catName, cat] of Object.entries(EXERCISES)) {
+    const catExercises = cat.exercises;
+    const selectedInCat = catExercises.filter(ex => state.selectedExercises.includes(ex.id) || (state.selectedExercises.length === 0 && recommended.includes(ex.id)));
+
+    html += `<div class="ex-category">
+      <div class="ex-category-header" onclick="toggleCategory('cat_${catName.replace(/[^a-z]/gi,'_')}')">
+        <span style="font-size:20px">${cat.icon}</span>
+        <span class="ex-category-name">${catName}</span>
+        <span class="ex-category-count">${catExercises.length} exercises</span>
+        <span style="margin-left:8px;font-size:11px;color:var(--muted)">▼</span>
+      </div>
+      <div id="cat_${catName.replace(/[^a-z]/gi,'_')}" style="display:block">
+        <div class="ex-grid">`;
+
+    for (const ex of catExercises) {
+      const hasEquip = ex.equipment.some(e => equip.includes(e));
+      const levelOk = levelOrder[ex.level.toLowerCase()] <= userLevel + 1;
+      const disabled = !hasEquip;
+      const isSelected = state.selectedExercises.length > 0
+        ? state.selectedExercises.includes(ex.id)
+        : recommended.includes(ex.id);
+
+      html += `<div class="ex-card ${isSelected&&!disabled?'selected':''} ${disabled?'disabled':''}"
+        data-ex-id="${ex.id}"
+        onclick="toggleExercise(this,'${ex.id}')"
+        style="${disabled?'opacity:0.4;cursor:not-allowed;':''}"
+        title="${ex.cues}">
+        <div class="ex-card-check">✓</div>
+        <div class="ex-card-info">
+          <div class="ex-card-name">${ex.name}</div>
+          <div class="ex-card-tags">
+            <span class="tag tag-eq">${ex.equipment[0]}</span>
+            <span class="tag tag-level">${ex.level}</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">${ex.muscles.slice(0,2).join(', ')}</div>
+          ${TECH[ex.id] ? `<button class="tech-btn" style="margin-top:6px;font-size:11px;padding:3px 8px" onclick="event.stopPropagation();openTech('${ex.id}')">📐 Technical Model</button>` : ''}
+        </div>
+      </div>`;
+    }
+    html += `</div></div></div>`;
+  }
+
+  if (state.selectedExercises.length === 0) {
+    // init with recommended
+    state.selectedExercises = [...recommended];
+  }
+
+  html += `<div class="btn-row">
+    <button class="btn btn-ghost" onclick="prevStep()">← Back</button>
+    <button class="btn btn-primary" onclick="nextStep()">Generate Programme →</button>
+  </div>`;
+  return html;
+}
+
+function getRecommendedExercises(goal, level, equip) {
+  const hasBarbell = equip.includes('Barbells');
+  const hasDumbbells = equip.includes('Dumbbells');
+  const hasBW = equip.includes('Bodyweight');
+  const hasPullBar = equip.includes('Pull-Up Bar');
+  const hasTRX = equip.includes('TRX/Rings');
+  const hasBench = equip.includes('Bench');
+  const hasMedBall = equip.includes('Medicine Ball');
+  const hasTrapBar = equip.includes('Trap Bar');
+
+  let recs = [];
+
+  // Always include foundational movements for beginners
+  if (level === 'beginner') {
+    recs = recs.concat(['bw_squat_prisoner','bw_squat_counterbalance','hip_hinge_hands_knees','alt_linear_lunge','pushup','deadbug','side_plank','farmers_walk']);
+    if (hasPullBar) recs.push('hang','assisted_pullup');
+    if (hasDumbbells || hasBW) recs.push('step_up','db_bench_press');
+    if (hasTrapBar) recs.push('trap_bar_deadlift');
+    else if (hasDumbbells) recs.push('modified_rdl');
+  } else if (level === 'intermediate') {
+    recs = recs.concat(['hip_hinge_atwy','alt_linear_lunge','lateral_lunge','pushup','deadbug','side_plank','farmers_walk']);
+    if (hasBarbell) recs = recs.concat(['back_squat','rdl','bent_over_row','strict_press_front']);
+    if (hasDumbbells) recs = recs.concat(['split_squat','db_bench_press']);
+    if (hasTRX) recs.push('suspension_row');
+    if (hasPullBar) recs.push('chinup','pullup');
+    if (hasMedBall) recs.push('rotational_throw');
+    if (hasBench && hasBarbell) recs.push('bench_press');
+  } else {
+    recs = recs.concat(['hip_hinge_atwy','rotating_lunge','deadbug','side_plank','nordic','farmers_walk']);
+    if (hasBarbell) recs = recs.concat(['back_squat','front_squat','rdl','clean_deadlift','bench_press','strict_press_front','bent_over_row']);
+    if (hasPullBar) recs = recs.concat(['pullup','chinup']);
+    if (hasMedBall) recs = recs.concat(['rotational_throw','caber_toss']);
+    if (goal === 'power') recs.push('cmj','squat_jump_stick');
+  }
+
+  // Goal-specific additions
+  if (goal === 'power') {
+    recs = recs.concat(['squat_jump_stick','cmj','rotational_throw']);
+    if (hasMedBall) recs = recs.concat(['supine_chest_throw','caber_toss']);
+    if (hasBarbell) recs.push('push_press');
+  }
+  if (goal === 'hypertrophy') {
+    if (hasDumbbells) recs.push('db_bench_press','bulgarian_split_squat');
+    if (hasTRX) recs.push('sa_suspension_row');
+  }
+
+  return [...new Set(recs)];
+}
+
+function toggleExercise(el, id) {
+  if (el.style.cursor === 'not-allowed') return;
+  el.classList.toggle('selected');
+  if (el.classList.contains('selected')) {
+    if (!state.selectedExercises.includes(id)) state.selectedExercises.push(id);
+  } else {
+    state.selectedExercises = state.selectedExercises.filter(e => e !== id);
+  }
+}
+
+function toggleCategory(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+
+</script>
+<script>if(window.__debug) window.__debug('CHECKPOINT 8: before PROGRAMME GENERATION');</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// PROGRAMME GENERATION
+// ═══════════════════════════════════════════════════════
+function getAllExercises() {
+  const all = {};
+  for (const cat of Object.values(EXERCISES)) {
+    for (const ex of cat.exercises) {
+      all[ex.id] = ex;
+    }
+  }
+  return all;
+}
+
+function generateProgramme() {
+  const allEx = getAllExercises();
+  const selected = state.selectedExercises.map(id => allEx[id]).filter(Boolean);
+  const goal = state.training.goal || 'strength';
+  const days = state.training.daysPerWeek || 3;
+  const phases = goal === 'power' ? POWER_PHASES : PHASES;
+
+  // Categorise exercises
+  const cats = { Squat:[], Hinge:[], Lunge:[], Push:[], Pull:[], Trunk:[], Explosive:[], Jump:[] };
+  for (const ex of selected) {
+    if (cats[ex.category] !== undefined) cats[ex.category].push(ex);
+    else cats.Trunk.push(ex);
+  }
+
+  // Session templates based on days/week
+  const sessionTemplates = buildSessionTemplates(days, goal, cats);
+
+  // Build 12-week programme
+  const programme = { weeks: [], phases, sessionTemplates };
+  for (let w = 1; w <= 12; w++) {
+    let phaseName, phase;
+    if (w <= 4) { phaseName = 'anatomical_adaptation'; phase = phases.anatomical_adaptation; }
+    else if (w <= 8) { phaseName = 'hypertrophy'; phase = phases.hypertrophy; }
+    else { phaseName = 'basic_strength'; phase = phases.basic_strength; }
+
+    // Deload every 4th week
+    const isDeload = (w === 4 || w === 8 || w === 12);
+
+    const weekSessions = sessionTemplates.map((template, i) => ({
+      day: getDayName(i, days),
+      name: template.name,
+      focus: template.focus,
+      exercises: template.exercises.map(ex => ({
+        ...ex,
+        prescription: getPrescription(phase, ex.category, isDeload, goal, w)
+      }))
+    }));
+
+    programme.weeks.push({ week: w, phase: phaseName, phaseName: phase.name, phaseAbbr: phase.abbr, isDeload, sessions: weekSessions });
+  }
+  state.programme = programme;
+}
+
+function buildSessionTemplates(days, goal, cats) {
+  const templates = [];
+  const hasSqH = (cats.Squat.length + cats.Hinge.length) > 0;
+  const hasUpper = (cats.Push.length + cats.Pull.length) > 0;
+  const hasLunge = cats.Lunge.length > 0;
+  const hasExplosive = (cats.Explosive.length + cats.Jump.length) > 0;
+  const trunk = cats.Trunk.slice(0, 3);
+
+  if (days === 2) {
+    // Full body x2
+    templates.push({ name: 'Full Body A', focus: 'Lower Dominant', exercises: buildSession(['Squat','Hinge','Lunge','Push','Pull','Trunk'], cats, 6, goal) });
+    templates.push({ name: 'Full Body B', focus: 'Upper Dominant', exercises: buildSession(['Push','Pull','Squat','Trunk','Explosive'], cats, 6, goal) });
+  } else if (days === 3) {
+    templates.push({ name: 'Session A', focus: 'Lower + Push', exercises: buildSession(['Squat','Hinge','Lunge','Push','Trunk'], cats, 6, goal) });
+    templates.push({ name: 'Session B', focus: 'Upper Pull + Trunk', exercises: buildSession(['Pull','Push','Trunk','Explosive'], cats, 6, goal) });
+    templates.push({ name: 'Session C', focus: 'Full Body Power', exercises: buildSession(['Squat','Hinge','Push','Pull','Trunk'], cats, 6, goal) });
+  } else if (days === 4) {
+    templates.push({ name: 'Lower A', focus: 'Squat Dominant', exercises: buildSession(['Squat','Lunge','Hinge','Trunk'], cats, 6, goal) });
+    templates.push({ name: 'Upper A', focus: 'Push Dominant', exercises: buildSession(['Push','Pull','Explosive','Trunk'], cats, 6, goal) });
+    templates.push({ name: 'Lower B', focus: 'Hinge Dominant', exercises: buildSession(['Hinge','Squat','Lunge','Trunk'], cats, 6, goal) });
+    templates.push({ name: 'Upper B', focus: 'Pull Dominant', exercises: buildSession(['Pull','Push','Trunk'], cats, 6, goal) });
+  } else {
+    templates.push({ name: 'Lower A', focus: 'Squat Dominant', exercises: buildSession(['Squat','Lunge','Trunk'], cats, 5, goal) });
+    templates.push({ name: 'Upper A', focus: 'Push + Explosive', exercises: buildSession(['Push','Explosive','Pull','Trunk'], cats, 5, goal) });
+    templates.push({ name: 'Full Body', focus: 'Power + Hinge', exercises: buildSession(['Hinge','Squat','Push','Pull','Trunk'], cats, 6, goal) });
+    templates.push({ name: 'Upper B', focus: 'Pull Dominant', exercises: buildSession(['Pull','Push','Trunk'], cats, 5, goal) });
+    templates.push({ name: 'Lower B', focus: 'Hinge + Unilateral', exercises: buildSession(['Hinge','Lunge','Trunk','Explosive'], cats, 5, goal) });
+  }
+  return templates;
+}
+
+function buildSession(priority, cats, limit, goal) {
+  const exercises = [];
+  const used = new Set();
+
+  // Add explosive/power first if goal is power
+  if (goal === 'power' && cats.Explosive.length > 0) {
+    const ex = cats.Explosive.find(e => !used.has(e.id));
+    if (ex) { exercises.push(ex); used.add(ex.id); }
+  }
+  if (goal === 'power' && cats.Jump.length > 0) {
+    const ex = cats.Jump.find(e => !used.has(e.id));
+    if (ex) { exercises.push(ex); used.add(ex.id); }
+  }
+
+  for (const cat of priority) {
+    if (exercises.length >= limit) break;
+    const available = (cats[cat] || []).filter(e => !used.has(e.id));
+    if (available.length > 0) {
+      const ex = available[Math.floor(Math.random() * available.length)];
+      exercises.push(ex);
+      used.add(ex.id);
+    }
+  }
+
+  // Always add a trunk exercise if not already included and there's space
+  if (exercises.length < limit && cats.Trunk.length > 0) {
+    const trunk = cats.Trunk.find(e => !used.has(e.id));
+    if (trunk) exercises.push(trunk);
+  }
+
+  return exercises.slice(0, limit);
+}
+
+function getPrescription(phase, category, isDeload, goal, week) {
+  let sets = phase.sets;
+  let reps = phase.reps;
+  let rest = phase.rest;
+  let intensity = phase.intensity;
+
+  // Trunk exercises always higher reps
+  if (category === 'Trunk') {
+    reps = '10–15';
+    sets = '2–3';
+    rest = '45–60s';
+  }
+
+  // Explosive exercises: lower reps, more rest
+  if (category === 'Explosive' || category === 'Jump') {
+    reps = '4–6';
+    sets = '3–4';
+    rest = '90–120s';
+    intensity = 'Maximal intent';
+  }
+
+  // Deload: reduce volume
+  if (isDeload) {
+    sets = '2';
+    intensity = '50–60% of previous week';
+    reps = '8–10';
+  }
+
+  return { sets, reps, rest, intensity, tempo: phase.tempo };
+}
+
+function getDayName(i, days) {
+  const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  if (days === 2) return [dayNames[0], dayNames[2]][i];
+  if (days === 3) return [dayNames[0], dayNames[2], dayNames[4]][i];
+  if (days === 4) return [dayNames[0], dayNames[1], dayNames[3], dayNames[4]][i];
+  return dayNames[i];
+}
+
+
+</script>
+<script>if(window.__debug) window.__debug('CHECKPOINT 9: before STEP 3 – PROGRAMME VIEW');</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// STEP 3 – PROGRAMME VIEW
+// ═══════════════════════════════════════════════════════
+function renderStep3() {
+  const { athlete, training, programme } = state;
+  const prog = programme;
+  const week = prog.weeks[state.currentWeek - 1];
+  const initials = athlete.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2);
+
+  // Stats
+  const totalSessions = prog.weeks.length * week.sessions.length;
+  const totalExercises = state.selectedExercises.length;
+
+  let html = `
+  <div class="athlete-banner">
+    <div class="athlete-avatar">${initials}</div>
+    <div>
+      <div class="athlete-name">${athlete.name}</div>
+      <div class="athlete-meta">${athlete.age ? athlete.age + ' yrs · ' : ''}${athlete.sport}</div>
+      <div class="athlete-tags">
+        <span class="athlete-tag">${athlete.experience || 'Beginner'}</span>
+        <span class="athlete-tag">${training.daysPerWeek}x/week</span>
+        <span class="athlete-tag">${training.sessionDuration} min</span>
+        <span class="athlete-tag">${capitalise(training.goal)} goal</span>
+      </div>
+    </div>
+    <button class="edit-btn no-print" onclick="goToStep(0)">✏️ Edit</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-value">12</div><div class="stat-label">Weeks</div></div>
+    <div class="stat-card"><div class="stat-value">3</div><div class="stat-label">Phases</div></div>
+    <div class="stat-card"><div class="stat-value">${training.daysPerWeek * 12}</div><div class="stat-label">Sessions</div></div>
+    <div class="stat-card"><div class="stat-value">${totalExercises}</div><div class="stat-label">Exercises</div></div>
+  </div>
+
+  <div class="card no-print">
+    <div class="card-title"><span class="card-title-icon">📋</span> Training Phases</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">`;
+
+  for (const [key, phase] of Object.entries(prog.phases)) {
+    html += `<div style="background:var(--bg);border-radius:8px;padding:14px;border:1.5px solid var(--border)">
+      <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px">Weeks ${phase.weeks[0]}–${phase.weeks[phase.weeks.length-1]}</div>
+      <div style="font-size:14px;font-weight:800;margin:4px 0;color:var(--primary)">${phase.name}</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${phase.description}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <div style="background:white;border-radius:6px;padding:6px 8px;font-size:11px"><span style="color:var(--muted)">Sets</span><br><strong>${phase.sets}</strong></div>
+        <div style="background:white;border-radius:6px;padding:6px 8px;font-size:11px"><span style="color:var(--muted)">Reps</span><br><strong>${phase.reps}</strong></div>
+        <div style="background:white;border-radius:6px;padding:6px 8px;font-size:11px"><span style="color:var(--muted)">Intensity</span><br><strong>${phase.intensity}</strong></div>
+        <div style="background:white;border-radius:6px;padding:6px 8px;font-size:11px"><span style="color:var(--muted)">Rest</span><br><strong>${phase.rest}</strong></div>
+      </div>
+    </div>`;
+  }
+
+  html += `</div></div>`;
+
+  // Week navigator (screen only)
+  html += `<div class="week-nav no-print">
+    <button class="week-nav-btn" id="prevWeekBtn" onclick="changeWeek(-1)" ${state.currentWeek===1?'disabled':''}>‹</button>
+    <div>
+      <div class="week-label">Week ${state.currentWeek} of 12</div>
+      <div style="font-size:12px;color:var(--muted)">${week.isDeload ? '⚡ Deload Week' : week.phaseName}</div>
+    </div>
+    <div class="week-phase-badge">${week.phaseAbbr}${week.isDeload ? ' – Deload' : ''}</div>
+    <button class="week-nav-btn" id="nextWeekBtn" onclick="changeWeek(1)" ${state.currentWeek===12?'disabled':''}>›</button>
+    <span class="no-print" style="margin-left:12px;font-size:12px;color:var(--muted)">View all weeks → use Print / PDF</span>
+  </div>`;
+
+  // This week's sessions (screen view)
+  html += `<div class="session-grid no-print">`;
+  for (const session of week.sessions) {
+    html += renderSessionCard(session);
+  }
+  html += `</div>`;
+
+  // All weeks for print
+  html += `<div class="print-all-weeks">`;
+  for (const w of prog.weeks) {
+    html += `<div class="week-section">
+      <div style="background:var(--primary);color:white;padding:10px 16px;border-radius:8px 8px 0 0;margin-bottom:0">
+        <strong>Week ${w.week}</strong> — ${w.phaseName}${w.isDeload ? ' (Deload)' : ''}
+      </div>
+      <div class="session-grid" style="margin-bottom:24px">`;
+    for (const session of w.sessions) {
+      html += renderSessionCard(session, true);
+    }
+    html += `</div></div>`;
+  }
+  html += `</div>`;
+
+  // Back button
+  html += `<div class="btn-row no-print">
+    <button class="btn btn-ghost" onclick="prevStep()">← Back</button>
+    <button class="btn btn-secondary" onclick="window.print()">🖨 Print / Export PDF</button>
+    <button class="btn btn-primary" onclick="newAthlete()">+ New Athlete</button>
+  </div>`;
+
+  return html;
+}
+
+function renderSessionCard(session, isPrint) {
+  const prescrip = session.exercises[0]?.prescription;
+  return `
+  <div class="session-card">
+    <div class="session-card-header">
+      <div class="session-day-badge">${session.day}</div>
+      <div>
+        <div class="session-name">${session.name}</div>
+        <div style="font-size:11px;color:#93a3b8;margin-top:2px">${session.focus}</div>
+      </div>
+    </div>
+    <div class="session-body">
+      ${prescrip ? `<div style="background:var(--bg);border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:11px;color:var(--muted);display:grid;grid-template-columns:1fr 1fr 1fr">
+        <span>📊 <strong>${prescrip.sets}</strong> sets</span>
+        <span>🔁 <strong>${prescrip.reps}</strong> reps</span>
+        <span>⏱ <strong>${prescrip.rest}</strong></span>
+      </div>` : ''}
+      ${session.exercises.map((ex, i) => `
+        <div class="ex-row">
+          <div class="ex-row-num">${i+1}</div>
+          <div class="ex-row-name">${ex.name}${TECH[ex.id] ? ` <button class="tech-btn no-print" onclick="openTech('${ex.id}')" title="View technical model">📐</button>` : ''}</div>
+          <div class="ex-row-prescription">${ex.prescription.sets}×${ex.prescription.reps}</div>
+        </div>
+        ${ex.cues ? `<div class="ex-row-note">${ex.cues}</div>` : ''}
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+function changeWeek(dir) {
+  state.currentWeek = Math.max(1, Math.min(12, state.currentWeek + dir));
+  document.getElementById('appContent').innerHTML = renderStep3();
+  attachStepEvents();
+}
+
+
+</script>
+<script>if(window.__debug) window.__debug('CHECKPOINT 10: before MISC');</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// MISC
+// ═══════════════════════════════════════════════════════
+function capitalise(str) {
+  if (!str) return '';
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+function newAthlete() {
+  if (confirm('Start a new athlete programme? Current data will be cleared.')) {
+    state = { step: 0, athlete: {}, training: {}, selectedExercises: [], programme: null, currentWeek: 1 };
+    renderStep();
+  }
+}
+
+function attachStepEvents() {
+  // Re-sync checkboxes for exercise step
+  if (state.step === 2) {
+    document.querySelectorAll('.ex-card').forEach(el => {
+      const id = el.dataset.exId;
+      if (state.selectedExercises.includes(id)) el.classList.add('selected');
+      else el.classList.remove('selected');
+    });
+  }
+}
+
+
+</script>
+<script>if(window.__debug) window.__debug('CHECKPOINT 11: before EXERCISE PHOTOS – relative paths to exercise_images/');</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// EXERCISE PHOTOS – relative paths to exercise_images/
+// ═══════════════════════════════════════════════════════
+const PHOTOS = {
+  bw_squat_prisoner: ["./exercise_images/bw_squat_prisoner_1.jpg","./exercise_images/bw_squat_prisoner_2.jpg"],
+  bw_squat_counterbalance: ["./exercise_images/bw_squat_counterbalance_1.jpg","./exercise_images/bw_squat_counterbalance_2.jpg"],
+  hip_hinge_hands_knees: ["./exercise_images/hip_hinge_hands_knees_1.jpg","./exercise_images/hip_hinge_hands_knees_2.jpg","./exercise_images/hip_hinge_hands_knees_3.jpg","./exercise_images/hip_hinge_hands_knees_4.jpg"],
+  half_kneel_split_squat: ["./exercise_images/half_kneel_split_squat_1.jpg","./exercise_images/half_kneel_split_squat_2.jpg","./exercise_images/half_kneel_split_squat_3.jpg"],
+  alt_linear_lunge: ["./exercise_images/alt_linear_lunge_1.jpg","./exercise_images/alt_linear_lunge_2.jpg","./exercise_images/alt_linear_lunge_3.jpg"],
+  squat_jump_stick: ["./exercise_images/squat_jump_stick_1.jpg","./exercise_images/squat_jump_stick_2.jpg","./exercise_images/squat_jump_stick_3.jpg"],
+  back_squat: ["./exercise_images/back_squat_1.jpg","./exercise_images/back_squat_2.jpg","./exercise_images/back_squat_3.jpg"],
+  trap_bar_deadlift: ["./exercise_images/trap_bar_deadlift_1.jpg","./exercise_images/trap_bar_deadlift_2.jpg","./exercise_images/trap_bar_deadlift_3.jpg","./exercise_images/trap_bar_deadlift_4.jpg"],
+  rdl: ["./exercise_images/rdl_1.jpg","./exercise_images/rdl_2.jpg","./exercise_images/rdl_3.jpg","./exercise_images/rdl_4.jpg"],
+  split_squat: ["./exercise_images/split_squat_1.jpg","./exercise_images/split_squat_2.jpg","./exercise_images/split_squat_3.jpg"],
+  step_up: ["./exercise_images/step_up_1.jpg","./exercise_images/step_up_2.jpg","./exercise_images/step_up_3.jpg","./exercise_images/step_up_4.jpg"],
+  bench_press: ["./exercise_images/bench_press_1.jpg","./exercise_images/bench_press_2.jpg","./exercise_images/bench_press_3.jpg","./exercise_images/bench_press_4.jpg"],
+  strict_press_front: ["./exercise_images/strict_press_front_1.jpg","./exercise_images/strict_press_front_2.jpg","./exercise_images/strict_press_front_3.jpg","./exercise_images/strict_press_front_4.jpg"],
+  bent_over_row: ["./exercise_images/bent_over_row_1.jpg","./exercise_images/bent_over_row_2.jpg","./exercise_images/bent_over_row_3.jpg","./exercise_images/bent_over_row_4.jpg"],
+  chinup: ["./exercise_images/chinup_1.jpg","./exercise_images/chinup_2.jpg","./exercise_images/chinup_3.jpg","./exercise_images/chinup_4.jpg"],
+  pullup: ["./exercise_images/pullup_1.jpg","./exercise_images/pullup_2.jpg","./exercise_images/pullup_3.jpg","./exercise_images/pullup_4.jpg"],
+  pushup: ["./exercise_images/pushup_1.jpg"],
+  deadbug: ["./exercise_images/deadbug_1.jpg","./exercise_images/deadbug_2.jpg","./exercise_images/deadbug_3.jpg","./exercise_images/deadbug_4.jpg"],
+  side_plank: ["./exercise_images/side_plank_1.jpg","./exercise_images/side_plank_2.jpg","./exercise_images/side_plank_3.jpg"],
+  nordic: ["./exercise_images/nordic_1.jpg","./exercise_images/nordic_2.jpg","./exercise_images/nordic_3.jpg"],
+  farmers_walk: ["./exercise_images/farmers_walk_1.jpg","./exercise_images/farmers_walk_2.jpg","./exercise_images/farmers_walk_3.jpg","./exercise_images/farmers_walk_4.jpg"],
+};
+
+// ═══════════════════════════════════════════════════════
+// (legacy SVG kept for fallback — not used in modal)
+function drawFig(p, col='#1a2744') {
+  const s = col, w = 2.5;
+  const L = (a,b,extra='') => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
+  const C = (a,r=3.5) => `<circle cx="${a[0]}" cy="${a[1]}" r="${r}" fill="${s}"/>`;
+  const O = (a,r=9) => `<circle cx="${a[0]}" cy="${a[1]}" r="${r}" fill="#f8faff" stroke="${s}" stroke-width="${w}"/>`;
+  const vb = p.v || '0 0 90 165';
+  let o = `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" style="display:block;max-height:130px;width:auto">`;
+  // ground
+  const isH = vb.includes('180');
+  if (!isH) o += `<line x1="5" y1="155" x2="85" y2="155" stroke="#e2e8f0" stroke-width="1.5"/>`;
+  else o += `<line x1="5" y1="68" x2="175" y2="68" stroke="#e2e8f0" stroke-width="1.5"/>`;
+  // bar
+  if (p.bar) o += `<line x1="${p.bar[0]}" y1="${p.bar[1]}" x2="${p.bar[2]}" y2="${p.bar[3]}" stroke="#64748b" stroke-width="4.5" stroke-linecap="round"/>`;
+  // bench
+  if (p.bench) o += `<rect x="${p.bench[0]}" y="${p.bench[1]}" width="${p.bench[2]}" height="${p.bench[3]}" rx="3" fill="#94a3b8"/>`;
+  // extra
+  if (p.extra) p.extra.forEach(e => o += e);
+  // head
+  o += O(p.hd);
+  // neck to shoulder-center (nk)
+  o += L([p.hd[0], p.hd[1]+9], p.nk);
+  // shoulder line
+  o += L(p.ls, p.rs);
+  // spine shoulder-center to hip
+  o += L(p.nk, p.hp);
+  // pelvis
+  o += L(p.lh, p.rh);
+  // arms
+  if (p.le) { o += L(p.ls, p.le); o += L(p.le, p.lw); o += C(p.le, 3); }
+  if (p.re) { o += L(p.rs, p.re); o += L(p.re, p.rw); o += C(p.re, 3); }
+  // legs
+  o += L(p.lh, p.lk); o += L(p.lk, p.lf); o += C(p.lk);
+  o += L(p.rh, p.rk); o += L(p.rk, p.rf); o += C(p.rk);
+  o += '</svg>';
+  return o;
+}
+
+// ── POSE LIBRARY ──
+// All standing poses: viewBox "0 0 90 165", ground at y=155
+// Horizontal poses: viewBox "0 0 180 80", ground at y=68
+const P = {
+  // STANDING – neutral arms at sides
+  stand: { hd:[45,18], nk:[45,40], ls:[27,40], rs:[63,40], le:[19,66], re:[71,66], lw:[15,88], rw:[75,88], hp:[45,98], lh:[37,98], rh:[53,98], lk:[33,126], lf:[28,154], rk:[57,126], rf:[62,154] },
+
+  // BACK SQUAT – standing with bar
+  sq_stand: { hd:[45,18], nk:[45,40], ls:[27,40], rs:[63,40], le:[13,27], re:[77,27], lw:[7,40], rw:[83,40], hp:[45,98], lh:[37,98], rh:[53,98], lk:[33,126], lf:[28,154], rk:[57,126], rf:[62,154], bar:[4,40,86,40] },
+
+  // BACK SQUAT – mid descent
+  sq_mid: { hd:[44,36], nk:[43,57], ls:[26,57], rs:[62,57], le:[11,43], re:[79,43], lw:[5,57], rw:[85,57], hp:[43,110], lh:[34,110], rh:[52,110], lk:[20,130], lf:[18,154], rk:[68,130], rf:[70,154], bar:[3,57,87,57] },
+
+  // BACK SQUAT – bottom (hip crease below knee)
+  sq_bot: { hd:[43,46], nk:[41,66], ls:[23,66], rs:[61,66], le:[8,52], re:[82,52], lw:[3,66], rw:[87,66], hp:[42,114], lh:[33,114], rh:[51,114], lk:[16,132], lf:[15,154], rk:[69,132], rf:[71,154], bar:[2,66,88,66] },
+
+  // BW SQUAT – standing arms forward (counterbalance)
+  bw_stand: { hd:[45,18], nk:[45,40], ls:[27,40], rs:[63,40], le:[20,57], re:[62,50], lw:[14,46], rw:[75,46], hp:[45,98], lh:[37,98], rh:[53,98], lk:[33,126], lf:[28,154], rk:[57,126], rf:[62,154] },
+
+  // BW SQUAT – bottom, arms forward
+  bw_bot: { hd:[44,46], nk:[43,66], ls:[25,66], rs:[63,66], le:[16,54], re:[72,54], lw:[10,46], rw:[78,46], hp:[44,114], lh:[35,114], rh:[53,114], lk:[18,132], lf:[16,154], rk:[70,132], rf:[72,154] },
+
+  // HIP HINGE – standing start
+  hinge_start: { hd:[45,18], nk:[45,40], ls:[27,40], rs:[63,40], le:[20,64], re:[70,64], lw:[24,86], rw:[66,86], hp:[45,98], lh:[37,98], rh:[53,98], lk:[33,126], lf:[28,154], rk:[57,126], rf:[62,154] },
+
+  // HIP HINGE – hinge position, trunk ~45° forward
+  hinge_pos: { hd:[62,50], nk:[54,63], ls:[26,72], rs:[62,63], le:[22,88], re:[64,80], lw:[24,106], rw:[62,98], hp:[38,85], lh:[30,85], rh:[46,85], lk:[30,120], lf:[26,154], rk:[48,120], rf:[58,154] },
+
+  // RDL – bar at mid-shin
+  rdl_pos: { hd:[60,46], nk:[52,58], ls:[24,66], rs:[60,58], le:[20,82], re:[60,76], lw:[24,100], rw:[60,94], hp:[38,86], lh:[30,86], rh:[46,86], lk:[30,120], lf:[26,154], rk:[48,120], rf:[58,154], bar:[14,102,70,102] },
+
+  // LUNGE – split stance, front knee bent
+  lunge_pos: { hd:[45,20], nk:[45,42], ls:[28,42], rs:[62,42], le:[20,66], re:[70,66], lw:[16,86], rw:[74,86], hp:[45,93], lh:[39,93], rh:[51,93], lk:[31,120], lf:[26,142], rk:[62,130], rf:[66,154] },
+
+  // HALF-KNEELING – rear knee down
+  kneel_pos: { hd:[45,20], nk:[45,42], ls:[28,42], rs:[62,42], le:[20,65], re:[70,65], lw:[16,84], rw:[74,84], hp:[45,92], lh:[39,92], rh:[51,92], lk:[30,118], lf:[26,140], rk:[60,140], rf:[60,154], extra:['<line x1="52" y1="140" x2="72" y2="140" stroke="#e2e8f0" stroke-width="2"/>'] },
+
+  // SINGLE LEG BALANCE – right leg raised
+  slb: { hd:[45,18], nk:[45,40], ls:[27,40], rs:[63,40], le:[19,64], re:[71,64], lw:[15,84], rw:[75,84], hp:[45,98], lh:[37,98], rh:[53,98], lk:[33,126], lf:[28,154], rk:[56,115], rf:[62,100] },
+
+  // NORDIC – upright kneeling
+  nord_up: { hd:[45,20], nk:[45,42], ls:[27,42], rs:[63,42], le:[37,65], re:[53,65], lw:[33,72], rw:[57,72], hp:[45,95], lh:[38,95], rh:[52,95], lk:[38,130], lf:[38,154], rk:[52,130], rf:[52,154], extra:['<line x1="28" y1="132" x2="62" y2="132" stroke="#cbd5e1" stroke-width="2"/>'] },
+
+  // NORDIC – forward lean ~40°
+  nord_lean: { hd:[55,34], nk:[50,52], ls:[28,60], rs:[62,56], le:[39,74], re:[55,72], lw:[35,80], rw:[55,78], hp:[44,100], lh:[38,100], rh:[50,100], lk:[38,130], lf:[38,154], rk:[52,130], rf:[52,154], extra:['<line x1="28" y1="132" x2="62" y2="132" stroke="#cbd5e1" stroke-width="2"/>'] },
+
+  // PUSH-UP TOP – horizontal side view (180×80 vb)
+  pushup_top: { v:'0 0 180 80', hd:[18,34], nk:[18,48], ls:[18,48], rs:[130,48], le:[28,68], re:[28,68], lw:[28,68], rw:[28,68], hp:[80,48], lh:[75,48], rh:[160,48], lk:[110,48], lf:[160,68], rk:[160,48], rf:[160,68], extra:['<circle cx="28" cy="68" r="4" fill="#1a2744"/>','<circle cx="160" cy="68" r="4" fill="#1a2744"/>'] },
+
+  // PUSH-UP BOTTOM – chest near floor
+  pushup_bot: { v:'0 0 180 80', hd:[16,50], nk:[16,62], ls:[16,62], rs:[130,62], le:[32,62], re:[32,62], lw:[32,68], rw:[32,68], hp:[80,62], lh:[75,62], rh:[160,62], lk:[110,62], lf:[160,68], rk:[160,62], rf:[160,68], extra:['<circle cx="32" cy="68" r="4" fill="#1a2744"/>','<circle cx="160" cy="68" r="4" fill="#1a2744"/>'] },
+
+  // PLANK – forearms, horizontal side view
+  plank: { v:'0 0 180 80', hd:[18,38], nk:[18,52], ls:[18,52], rs:[140,52], le:[34,52], re:[34,52], lw:[46,68], rw:[46,68], hp:[80,52], lh:[75,52], rh:[160,52], lk:[118,52], lf:[160,68], rk:[160,52], rf:[160,68], extra:['<line x1="34" y1="52" x2="46" y2="68" stroke="#1a2744" stroke-width="2.5" stroke-linecap="round"/>','<line x1="34" y1="68" x2="46" y2="68" stroke="#1a2744" stroke-width="2.5" stroke-linecap="round"/>'] },
+
+  // SIDE PLANK – lateral position
+  side_plank: { v:'0 0 180 80', hd:[18,34], nk:[18,46], ls:[18,46], rs:[18,46], le:[28,58], re:[28,58], lw:[36,68], rw:[36,68], hp:[90,46], lh:[86,46], rh:[150,46], lk:[130,52], lf:[155,68], rk:[155,52], rf:[155,68], extra:['<line x1="30" y1="68" x2="158" y2="68" stroke="#e2e8f0" stroke-width="1.5"/>','<circle cx="36" cy="68" r="4" fill="#1a2744"/>'] },
+
+  // BENCH PRESS – supine, horizontal
+  bench_top: { v:'0 0 180 80', hd:[18,35], nk:[18,48], ls:[18,48], rs:[145,48], le:[34,30], re:[34,30], lw:[34,20], rw:[34,20], hp:[80,48], lh:[75,48], rh:[158,48], lk:[125,48], lf:[158,60], rk:[158,48], rf:[158,60], bench:[10,56,160,14], bar:[14,20,176,20] },
+
+  // DEADBUG – supine, arms/legs raised
+  deadbug: { v:'0 0 180 80', hd:[18,40], nk:[18,52], ls:[18,52], rs:[100,52], le:[32,32], re:[32,32], lw:[44,18], rw:[44,18], hp:[80,52], lh:[75,52], rh:[145,52], lk:[100,36], lf:[120,22], rk:[145,52], rf:[158,52], extra:['<line x1="10" y1="64" x2="165" y2="64" stroke="#e2e8f0" stroke-width="1.5"/>'] },
+
+  // SQUAT JUMP – landing position
+  jump_land: { hd:[45,30], nk:[44,50], ls:[26,50], rs:[64,50], le:[18,70], re:[72,70], lw:[14,88], rw:[76,88], hp:[44,108], lh:[36,108], rh:[52,108], lk:[24,130], lf:[20,154], rk:[66,130], rf:[70,154] },
+
+  // STEP-UP – one foot elevated
+  step_up: { hd:[45,20], nk:[45,42], ls:[27,42], rs:[63,42], le:[19,66], re:[71,66], lw:[15,86], rw:[75,86], hp:[45,98], lh:[37,98], rh:[53,98], lk:[33,118], lf:[28,132], rk:[57,126], rf:[62,154], extra:['<rect x="16" y="132" width="28" height="22" rx="3" fill="#e2e8f0"/>'] },
+
+  // BENT OVER ROW start
+  row_stand: { hd:[60,48], nk:[52,60], ls:[24,68], rs:[60,60], le:[20,84], re:[62,78], lw:[24,102], rw:[60,96], hp:[38,84], lh:[30,84], rh:[46,84], lk:[30,118], lf:[26,154], rk:[48,118], rf:[58,154] },
+
+  // BENT OVER ROW – bar to chest
+  row_top: { hd:[60,48], nk:[52,60], ls:[24,68], rs:[60,60], le:[16,72], re:[66,66], lw:[24,80], rw:[60,76], hp:[38,84], lh:[30,84], rh:[46,84], lk:[30,118], lf:[26,154], rk:[48,118], rf:[58,154], bar:[14,82,66,78] },
+
+  // OVERHEAD PRESS – standing
+  ohp_bot: { hd:[45,18], nk:[45,40], ls:[27,40], rs:[63,40], le:[15,64], re:[75,64], lw:[20,40], rw:[70,40], hp:[45,98], lh:[37,98], rh:[53,98], lk:[33,126], lf:[28,154], rk:[57,126], rf:[62,154], bar:[14,40,76,40] },
+  ohp_top: { hd:[45,18], nk:[45,40], ls:[27,40], rs:[63,40], le:[18,28], re:[72,28], lw:[18,12], rw:[72,12], hp:[45,98], lh:[37,98], rh:[53,98], lk:[33,126], lf:[28,154], rk:[57,126], rf:[62,154], bar:[14,12,76,12] },
+
+  // CHIN/PULL-UP – dead hang
+  hang: { hd:[45,28], nk:[45,48], ls:[27,48], rs:[63,48], le:[20,28], re:[70,28], lw:[16,12], rw:[74,12], hp:[45,106], lh:[37,106], rh:[53,106], lk:[38,130], lf:[35,154], rk:[52,130], rf:[55,154], extra:['<line x1="8" y1="8" x2="82" y2="8" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>'] },
+  hang_top: { hd:[45,28], nk:[45,48], ls:[27,48], rs:[63,48], le:[24,22], re:[66,22], lw:[20,8], rw:[70,8], hp:[45,106], lh:[37,106], rh:[53,106], lk:[38,130], lf:[35,154], rk:[52,130], rf:[55,154], extra:['<line x1="8" y1="8" x2="82" y2="8" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>'] },
+
+  // LUNGE – standing (pre-lunge)
+  lunge_start: { hd:[45,18], nk:[45,40], ls:[27,40], rs:[63,40], le:[19,66], re:[71,66], lw:[15,88], rw:[75,88], hp:[45,98], lh:[37,98], rh:[53,98], lk:[33,126], lf:[28,154], rk:[57,126], rf:[62,154] },
+};
+
+
+</script>
+<script>if(window.__debug) window.__debug('CHECKPOINT 12: before TECHNICAL MODELS DATA');</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// TECHNICAL MODELS DATA
+// ═══════════════════════════════════════════════════════
+const TECH = {
+  bw_squat_prisoner: {
+    name:'Bodyweight Squat – Prisoner', muscles:'Quadriceps, Gluteus maximus, Hamstrings, Core',
+    phases:[
+      { label:'1. Start', pose:'bw_stand', points:['Feet shoulder-width apart, toes slightly out','Hands interlaced behind head, elbows pulled back','Trunk upright, natural lumbar curve','Weight centred through the midfoot'] },
+      { label:'2. Descent', pose:'sq_mid', points:['Brace trunk. Flex hips and knees simultaneously','Knees track in direction of the toes – no inward collapse','Maintain upright trunk throughout – elbows back','Weight shifts from midfoot toward heels'] },
+      { label:'3. Bottom', pose:'bw_bot', points:['Hip crease reaches or drops below top of knee','Natural lumbar curve maintained – no spinal flexion','Knees wide in line with feet, weight through heels','Pause 1 sec if performing controlled reps'] },
+      { label:'4. Ascent', pose:'bw_stand', points:['Drive through both feet simultaneously','Extend hips and knees at the same rate','Return to full extension – hips locked out','Exhale on the way up'] },
+    ],
+    joint:[
+      {p:'Descent',j:'Hips',a:'Flexion',m:'Gluteus maximus, Hamstrings (eccentric)'},
+      {p:'Descent',j:'Knees',a:'Flexion',m:'Quadriceps (eccentric)'},
+      {p:'Descent',j:'Ankles',a:'Dorsiflexion',m:'Gastrocnemius, Soleus (eccentric)'},
+      {p:'Ascent',j:'Hips',a:'Extension',m:'Gluteus maximus, Hamstrings'},
+      {p:'Ascent',j:'Knees',a:'Extension',m:'Quadriceps'},
+    ],
+    errors:['Knee valgus (caving in)','Heels rising off floor','Excessive forward trunk lean','Insufficient depth','Elbows collapsing forward']
+  },
+  bw_squat_counterbalance: {
+    name:'Bodyweight Squat – Counter Balance', muscles:'Quadriceps, Gluteus maximus, Hamstrings',
+    phases:[
+      { label:'1. Start', pose:'bw_stand', points:['Feet shoulder-width, toes slightly out','Arms hang relaxed at sides or held in front','Upright posture, eyes ahead','Weight through midfoot'] },
+      { label:'2. Descent', pose:'sq_mid', points:['Raise arms forward to horizontal as you descend – this counterbalances the COM','Knees track over toes throughout','Trunk stays as upright as possible','Controlled tempo – 3 seconds down'] },
+      { label:'3. Bottom', pose:'bw_bot', points:['Hips at or below knee height','Arms parallel to floor – do not reach further forward','Natural lumbar curve maintained throughout','Shift weight slightly toward heels'] },
+      { label:'4. Ascent', pose:'bw_stand', points:['Lower arms as you rise – they counterbalance on the way up too','Drive through midfoot evenly','Full hip and knee extension at the top','Breathe out as you ascend'] },
+    ],
+    joint:[
+      {p:'Descent',j:'Hips',a:'Flexion',m:'Gluteus maximus (eccentric)'},
+      {p:'Descent',j:'Knees',a:'Flexion',m:'Quadriceps (eccentric)'},
+      {p:'Ascent',j:'Hips',a:'Extension',m:'Gluteus maximus, Hamstrings'},
+      {p:'Ascent',j:'Knees',a:'Extension',m:'Quadriceps'},
+    ],
+    errors:['Reaching arms too far forward','Heels rising','Trunk lean excessive','Knee valgus']
+  },
+  hip_hinge_hands_knees: {
+    name:'Hip Hinge – Hands on Knees', muscles:'Hamstrings, Gluteus maximus, Erector spinae',
+    phases:[
+      { label:'1. Start', pose:'hinge_start', points:['Stand tall, feet hip-width apart, slight toe-out','Hands on thighs. Trunk upright.','Natural lumbar curve – brace lightly','Eyes forward, chin level'] },
+      { label:'2. Hinge', pose:'hinge_pos', points:['Push hips backward – not downward','Slide hands down thighs toward knees as trunk tips forward','Maintain a natural lumbar curve throughout – no rounding','Slight knee bend (20–30°) to accommodate the hinge'] },
+      { label:'3. Hold', pose:'hinge_pos', points:['Shoulders just above hip height in the held position','Feel tension in the hamstrings – this is correct','Weight loaded through the heels','Spine neutral – head in line with trunk'] },
+      { label:'4. Return', pose:'hinge_start', points:['Drive hips forward to return upright','Squeeze glutes at the top','Full hip extension – do not hyperextend the lower back','Stand tall and reset before repeating'] },
+    ],
+    joint:[
+      {p:'Hinge',j:'Hips',a:'Flexion',m:'Hamstrings, Gluteus maximus (eccentric)'},
+      {p:'Hinge',j:'Knees',a:'Slight Flexion',m:'Hamstrings (eccentric at knee)'},
+      {p:'Return',j:'Hips',a:'Extension',m:'Gluteus maximus, Hamstrings'},
+    ],
+    errors:['Spinal flexion (rounding the back)','Bending at the knees too much (becomes a squat)','Trunk too upright in the held position','Hyperextending at the top']
+  },
+  alt_linear_lunge: {
+    name:'Alternate Linear Lunge', muscles:'Quadriceps, Gluteus maximus, Hamstrings, Core stabilisers',
+    phases:[
+      { label:'1. Start', pose:'lunge_start', points:['Stand tall, feet hip-width apart','Brace the trunk, retract scapulae','Eyes forward, weight centred','Arms can be at sides or hands on hips'] },
+      { label:'2. Lunge', pose:'lunge_pos', points:['Step forward with control – use the length learned from the half kneeling split squat','Front shin stays vertical – knee does not travel past the toe','Rear knee lowers under control to just above the floor','Trunk remains upright throughout'] },
+      { label:'3. Ascent', pose:'lunge_start', points:['Push forcefully off the front foot to return to the start','Extend both knees as you drive back','Maintain upright trunk throughout the return','Alternate legs for the desired reps'] },
+    ],
+    joint:[
+      {p:'Descent',j:'Front Hip',a:'Flexion',m:'Gluteus maximus (eccentric)'},
+      {p:'Descent',j:'Front Knee',a:'Flexion',m:'Quadriceps (eccentric)'},
+      {p:'Descent',j:'Rear Hip',a:'Extension',m:'Hip flexors (stretch)'},
+      {p:'Ascent',j:'Front Hip',a:'Extension',m:'Gluteus maximus'},
+      {p:'Ascent',j:'Front Knee',a:'Extension',m:'Quadriceps'},
+    ],
+    errors:['Front knee caving inward','Front knee tracking past the toe','Trunk leaning forward','Rear knee crashing to the floor','Step too short or too long']
+  },
+  half_kneel_split_squat: {
+    name:'Half Kneeling Split Squat', muscles:'Quadriceps, Gluteus maximus, Hip flexors',
+    phases:[
+      { label:'1. Start', pose:'kneel_pos', points:['Rear knee on the floor (use mat if needed)','Front shin vertical, knee above ankle','Trunk upright, hips square','Both knees at approximately 90°'] },
+      { label:'2. Ascent', pose:'lunge_pos', points:['Drive through both feet – primarily the front','Rise to an upright split squat position','Full hip extension on the rear side','Maintain upright trunk throughout'] },
+      { label:'3. Descent', pose:'kneel_pos', points:['Control the descent back to the start position','Rear knee to just above the floor','Front knee stays over the ankle','Breathe in on the way down'] },
+    ],
+    joint:[
+      {p:'Ascent',j:'Front Hip',a:'Extension',m:'Gluteus maximus'},
+      {p:'Ascent',j:'Front Knee',a:'Extension',m:'Quadriceps'},
+      {p:'Ascent',j:'Rear Hip',a:'Extension',m:'Hip flexors (lengthening)'},
+    ],
+    errors:['Trunk leaning forward','Hips rotating open to one side','Rear knee crashing to the floor','Front knee caving in']
+  },
+  back_squat: {
+    name:'Back Squat', muscles:'Quadriceps, Gluteus maximus, Hamstrings, Erector spinae, Core',
+    phases:[
+      { label:'1. Set-Up', pose:'sq_stand', points:['Bar on upper traps (high bar) or rear delts (low bar)','Grip wide enough to create tight upper back – retract scapulae','Elbows angled down the bar','Stance shoulder-width, toes 5–30° out. Brace and breathe before unracking.'] },
+      { label:'2. Descent', pose:'sq_mid', points:['Inhale deeply and brace the trunk','Flex hips and knees simultaneously','Knees track in direction of the feet – no inward collapse','Trunk as upright as possible – natural lumbar curve throughout'] },
+      { label:'3. Bottom', pose:'sq_bot', points:['Hip crease at or below the top of the knee (parallel or deeper)','Natural lumbar curve maintained – no butt wink','Weight distributed toward heels, knees still tracking over feet','Pause 1 sec for controlled technique reps'] },
+      { label:'4. Ascent', pose:'sq_stand', points:['Drive through both feet simultaneously','Hips and shoulders rise at the same rate – do not shoot hips first','Exhale through the sticking point','Return to full hip and knee extension at the top'] },
+    ],
+    joint:[
+      {p:'Descent',j:'Hips',a:'Flexion',m:'Gluteus maximus, Hamstrings (eccentric)'},
+      {p:'Descent',j:'Knees',a:'Flexion',m:'Quadriceps (eccentric)'},
+      {p:'Descent',j:'Ankles',a:'Dorsiflexion',m:'Gastrocnemius, Soleus (eccentric)'},
+      {p:'Descent',j:'Scapula',a:'Retraction',m:'Rhomboids, Trapezius'},
+      {p:'Ascent',j:'Hips',a:'Extension',m:'Gluteus maximus, Hamstrings'},
+      {p:'Ascent',j:'Knees',a:'Extension',m:'Quadriceps'},
+      {p:'Ascent',j:'Ankles',a:'Plantarflexion',m:'Gastrocnemius, Soleus'},
+    ],
+    errors:['Knee valgus','Excessive forward trunk lean (hips shooting up first)','Heels rising off the floor','Spinal flexion at the bottom','Insufficient depth','Asymmetrical descent']
+  },
+  rdl: {
+    name:'Romanian Deadlift (RDL)', muscles:'Hamstrings, Gluteus maximus, Erector spinae',
+    phases:[
+      { label:'1. Start', pose:'sq_stand', points:['Bar held at hip height, double overhand or mixed grip','Feet hip-width, toes forward or slightly out','Shoulders packed – retract and depress scapulae','Natural lumbar curve, trunk upright'] },
+      { label:'2. Descent', pose:'rdl_pos', points:['Push the hips backward – not downward','Bar remains close to the body throughout (drag it down the legs)','Maintain natural lumbar curve – no rounding','Soft knee (20–30° bend) – feel the hamstring tension building'] },
+      { label:'3. Bottom', pose:'rdl_pos', points:['Descent ends when hamstring tension prevents further movement without spinal flexion','Bar at mid-shin for most athletes (not necessarily floor)','Head in line with spine – eyes toward the floor','Weight through the heels'] },
+      { label:'4. Ascent', pose:'sq_stand', points:['Drive hips forward to return','Bar stays close – drag it back up','Squeeze glutes at the top to full hip extension','Breathe out as you rise. Do not hyperextend.'] },
+    ],
+    joint:[
+      {p:'Descent',j:'Hips',a:'Flexion',m:'Hamstrings, Gluteus maximus (eccentric)'},
+      {p:'Descent',j:'Knees',a:'Slight Flexion',m:'Hamstrings (eccentric at knee)'},
+      {p:'Ascent',j:'Hips',a:'Extension',m:'Gluteus maximus, Hamstrings'},
+      {p:'Ascent',j:'Knees',a:'Extension',m:'Quadriceps (minor)'},
+    ],
+    errors:['Spinal flexion (rounding the back)','Bar drifting away from the body','Excessive knee bend (becomes a deadlift)','Hyperextending at the top','Not hinging at the hip – squatting instead']
+  },
+  trap_bar_deadlift: {
+    name:'Trap Bar Deadlift', muscles:'Quadriceps, Gluteus maximus, Hamstrings, Erector spinae',
+    phases:[
+      { label:'1. Set-Up', pose:'bw_stand', points:['Stand inside the trap bar, feet hip-width','Hip-width stance, toes slightly out','Hinge down to grip the handles – arms vertical','Shoulders over or just behind the handles'] },
+      { label:'2. Tension', pose:'sq_mid', points:['Take the slack out of the bar before pulling','Brace trunk, set the back in neutral','Heels grounded, weight centred on the foot','Eyes forward, head neutral'] },
+      { label:'3. Drive', pose:'sq_stand', points:['Drive through the floor – push the ground away','Hips and shoulders rise at the same rate','Bar stays close to the legs throughout','Exhale through the sticking point'] },
+      { label:'4. Lockout', pose:'sq_stand', points:['Full hip extension at the top – glutes contracted','Shoulders back, chest tall','Lower with control on the descent','Maintain spinal position throughout the descent'] },
+    ],
+    joint:[
+      {p:'Ascent',j:'Hips',a:'Extension',m:'Gluteus maximus, Hamstrings'},
+      {p:'Ascent',j:'Knees',a:'Extension',m:'Quadriceps'},
+      {p:'Ascent',j:'Ankles',a:'Plantarflexion',m:'Gastrocnemius, Soleus'},
+    ],
+    errors:['Hips rising before the bar (back rounding)','Bar swinging away from body','Not taking the slack out before the pull','Hyperextending at lockout']
+  },
+  split_squat: {
+    name:'Split Squat', muscles:'Quadriceps, Gluteus maximus, Hip flexors, Core stabilisers',
+    phases:[
+      { label:'1. Set-Up', pose:'lunge_pos', points:['Step into a long split stance','Front shin vertical, knee above ankle','Rear foot on ball of foot, hip-width stance','Trunk upright, hands on hips or holding dumbbells'] },
+      { label:'2. Descent', pose:'kneel_pos', points:['Lower rear knee toward the floor under control','Front knee tracks over the 2nd/3rd toe','Trunk stays vertical – no forward lean','Rear knee to just above the floor'] },
+      { label:'3. Ascent', pose:'lunge_pos', points:['Drive through both feet simultaneously','Front foot pushes into the floor – primary driver','Rear foot provides balance','Return to start position with full control'] },
+    ],
+    joint:[
+      {p:'Descent',j:'Front Knee',a:'Flexion',m:'Quadriceps (eccentric)'},
+      {p:'Descent',j:'Front Hip',a:'Flexion',m:'Gluteus maximus (eccentric)'},
+      {p:'Ascent',j:'Front Knee',a:'Extension',m:'Quadriceps'},
+      {p:'Ascent',j:'Front Hip',a:'Extension',m:'Gluteus maximus'},
+    ],
+    errors:['Front knee caving inward','Trunk leaning forward','Rear knee crashing to the floor','Hips rotating – stay square','Step width too narrow (balance difficulty)']
+  },
+  step_up: {
+    name:'Step-Up', muscles:'Quadriceps, Gluteus maximus, Hamstrings',
+    phases:[
+      { label:'1. Start', pose:'hinge_start', points:['Stand in front of a box or step','Height: front knee at ~90° when foot is placed','Hands at sides or holding dumbbells','Feet hip-width, standing tall'] },
+      { label:'2. Drive Up', pose:'step_up', points:['Place whole foot on the step – heel not hanging off','Drive through the heel of the step foot to rise','Full hip extension at the top','Trail leg drives the knee forward for balance'] },
+      { label:'3. Return', pose:'hinge_start', points:['Lower the trail foot back to the floor under control','Control the descent – do not drop','Keep the step foot in place for the next rep (or alternate)','Maintain upright trunk throughout'] },
+    ],
+    joint:[
+      {p:'Ascent',j:'Hip',a:'Extension',m:'Gluteus maximus, Hamstrings'},
+      {p:'Ascent',j:'Knee',a:'Extension',m:'Quadriceps'},
+    ],
+    errors:['Driving off the back (floor) foot','Not reaching full extension at the top','Forward trunk lean','Knee caving in on the step foot']
+  },
+  pushup: {
+    name:'Push-Up', muscles:'Pectorals, Triceps, Anterior deltoid, Core stabilisers',
+    phases:[
+      { label:'1. Top Position', pose:'pushup_top', points:['Hands slightly wider than shoulder-width','Fingers spread, index fingers pointing forward','Body in a rigid plank – hips level, not sagged or piked','Elbows fully extended – shoulder blades apart (protracted)'] },
+      { label:'2. Descent', pose:'pushup_bot', points:['Lower chest toward the floor under control','Elbows travel at ~45° from the body – not flared 90°','Maintain rigid body position throughout','Chest makes light contact with the floor at bottom'] },
+      { label:'3. Ascent', pose:'pushup_top', points:['Drive through both hands simultaneously','Full elbow extension at the top','Exhale through the push','Scapulae protract at the top of the movement'] },
+    ],
+    joint:[
+      {p:'Descent',j:'Shoulder',a:'Horizontal Flexion',m:'Pectorals (eccentric)'},
+      {p:'Descent',j:'Elbow',a:'Flexion',m:'Triceps (eccentric)'},
+      {p:'Ascent',j:'Shoulder',a:'Horizontal Extension',m:'Pectorals'},
+      {p:'Ascent',j:'Elbow',a:'Extension',m:'Triceps'},
+      {p:'Both',j:'Core',a:'Isometric',m:'Rectus abdominis, Obliques, Glutes'},
+    ],
+    errors:['Hips sagging (poor core control)','Hips piked too high','Elbows flared at 90°','Partial range of motion','Head jutting forward – keep chin neutral']
+  },
+  bench_press: {
+    name:'Bench Press', muscles:'Pectorals, Triceps, Anterior deltoid',
+    phases:[
+      { label:'1. Set-Up', pose:'bench_top', points:['Feet flat on floor, slight arch in lower back (natural)','Retract and depress scapulae into the bench','Grip: slightly wider than shoulder-width','Unrack with spotter if needed – bar directly over shoulder joint'] },
+      { label:'2. Descent', pose:'pushup_bot', points:['Lower bar to the sternum in a controlled arc','Elbows at ~45–75° from the body','Breathe in on the way down','Maintain scapular retraction – do not let shoulders round'] },
+      { label:'3. Bottom', pose:'pushup_bot', points:['Bar touches sternum (mid-chest) lightly','Elbows just below shoulder height','Scapulae pinched throughout','No bouncing the bar off the chest'] },
+      { label:'4. Press', pose:'bench_top', points:['Drive bar up and slightly back toward the rack','Full elbow extension at the top','Exhale through the sticking point','Bar ends over shoulder joint, not over face'] },
+    ],
+    joint:[
+      {p:'Descent',j:'Shoulder',a:'Horizontal Flexion',m:'Pectorals (eccentric)'},
+      {p:'Descent',j:'Elbow',a:'Flexion',m:'Triceps (eccentric)'},
+      {p:'Ascent',j:'Shoulder',a:'Horizontal Extension',m:'Pectorals'},
+      {p:'Ascent',j:'Elbow',a:'Extension',m:'Triceps'},
+    ],
+    errors:['Elbows flared at 90° (shoulder impingement risk)','Bar bouncing off chest','Feet leaving the floor','Excessive arch (removes range of motion)','Uneven bar path']
+  },
+  strict_press_front: {
+    name:'Strict Press (Front)', muscles:'Deltoids, Triceps, Trapezius, Core',
+    phases:[
+      { label:'1. Rack', pose:'ohp_bot', points:['Bar in front rack position: resting on front deltoids','Grip just outside shoulder-width','Elbows forward and slightly up','Feet shoulder-width, hips and knees locked, brace trunk'] },
+      { label:'2. Drive', pose:'ohp_top', points:['Press bar vertically overhead','Tuck chin back as bar passes the face – bar path is straight','Full elbow extension at the top','Head moves back through on completion – bar over ears'] },
+      { label:'3. Top', pose:'ohp_top', points:['Bar directly overhead, aligned with spine and heels','Elbows locked out, biceps beside ears','Core braced throughout – ribs down','Full shoulder elevation – arms long overhead'] },
+      { label:'4. Return', pose:'ohp_bot', points:['Lower bar under control to front rack','Breathe in on the way down','Elbows forward to receive the bar','Reset and breathe before next rep'] },
+    ],
+    joint:[
+      {p:'Press',j:'Shoulder',a:'Flexion + Abduction',m:'Deltoids, Supraspinatus'},
+      {p:'Press',j:'Elbow',a:'Extension',m:'Triceps'},
+      {p:'Press',j:'Scapula',a:'Upward Rotation',m:'Trapezius, Serratus anterior'},
+    ],
+    errors:['Pressing bar forward instead of vertical','Ribs flaring (anterior pelvic tilt under load)','Elbow drop on descent','Bar not ending over the heels and spine at the top']
+  },
+  bent_over_row: {
+    name:'Bent Over Row', muscles:'Latissimus dorsi, Rhomboids, Biceps, Erector spinae',
+    phases:[
+      { label:'1. Set-Up', pose:'row_stand', points:['Hip hinge into position – trunk 45–90° to vertical','Bar held at arm\'s length below the chest','Retract scapulae slightly','Natural lumbar curve – brace the trunk'] },
+      { label:'2. Pull', pose:'row_top', points:['Drive elbows backward and upward past the hip','Bar travels to the lower sternum or navel depending on goal','Scapulae retract fully at the top','Lead with the elbows – not the hands'] },
+      { label:'3. Top', pose:'row_top', points:['Bar contacts the body (lower sternum or navel)','Shoulder blades fully retracted and depressed','Pause 1 second for maximum muscle activation','Trunk position unchanged throughout'] },
+      { label:'4. Return', pose:'row_stand', points:['Lower bar under control – 2-3 seconds eccentric','Maintain hinge position and spinal alignment','Arms fully extend at the bottom','Breathe in on the return'] },
+    ],
+    joint:[
+      {p:'Pull',j:'Shoulder',a:'Extension',m:'Latissimus dorsi, Teres major'},
+      {p:'Pull',j:'Elbow',a:'Flexion',m:'Biceps brachii, Brachialis'},
+      {p:'Pull',j:'Scapula',a:'Retraction',m:'Rhomboids, Middle trapezius'},
+    ],
+    errors:['Torso rising during the pull (cheating with the back)','Bar swinging up with momentum','Insufficient scapular retraction','Rounding the back','Elbow flare – keep elbows close to the body']
+  },
+  pullup: {
+    name:'Pull-Ups', muscles:'Latissimus dorsi, Biceps, Rhomboids, Core',
+    phases:[
+      { label:'1. Hang', pose:'hang', points:['Full dead hang – arms fully extended','Pronated grip (overhand), slightly wider than shoulder-width','Depress and retract scapulae slightly before starting (active hang)','Body in a straight line or slight hollow body'] },
+      { label:'2. Initiate', pose:'hang_top', points:['Lead with the scapulae – depress and retract before the elbows bend','Elbows drive down and back','Chest moves toward the bar – not the chin','Body remains controlled – minimal swing'] },
+      { label:'3. Top', pose:'hang_top', points:['Chin clears the bar (or chest to bar for higher standard)','Scapulae fully retracted and depressed at the top','Pause 1 second at the top for strength work','Full activation of lats and rhomboids'] },
+      { label:'4. Return', pose:'hang', points:['Lower under control – 2-3 seconds eccentric','Full elbow extension at the bottom','Return to active hang – do not just drop','Breathe in on the way down'] },
+    ],
+    joint:[
+      {p:'Pull',j:'Shoulder',a:'Adduction + Extension',m:'Latissimus dorsi'},
+      {p:'Pull',j:'Elbow',a:'Flexion',m:'Biceps brachii'},
+      {p:'Pull',j:'Scapula',a:'Retraction + Depression',m:'Rhomboids, Lower trapezius'},
+    ],
+    errors:['Kipping – remove momentum for strength gains','Partial range at the bottom','Chin only (not clearing the bar)','Excessive body swing','Not initiating with the scapulae']
+  },
+  chinup: {
+    name:'Chin-Ups', muscles:'Latissimus dorsi, Biceps (greater emphasis), Rhomboids',
+    phases:[
+      { label:'1. Hang', pose:'hang', points:['Supinated grip (underhand), shoulder-width','Full elbow extension in the hang','Slight hollow body or straight body','Depress scapulae before initiating – active hang'] },
+      { label:'2. Pull', pose:'hang_top', points:['Elbows drive down and back','Biceps more active than pull-up due to supination','Chest toward the bar throughout','Controlled – not kipping'] },
+      { label:'3. Top', pose:'hang_top', points:['Chin clearly above the bar','Elbows tucked close to the torso at the top','Scapulae retracted and depressed','Can progress to sternum to bar for advanced athletes'] },
+      { label:'4. Return', pose:'hang', points:['Lower slowly – 3 seconds eccentric','Full elbow extension','Return to full hang position','Control throughout – no dropping'] },
+    ],
+    joint:[
+      {p:'Pull',j:'Shoulder',a:'Adduction + Extension',m:'Latissimus dorsi'},
+      {p:'Pull',j:'Elbow',a:'Flexion (supinated)',m:'Biceps brachii (peak activation)'},
+    ],
+    errors:['Kipping to achieve the rep','Partial range (elbows not fully extending)','Excessive forward lean','Wrists bending backward – grip actively']
+  },
+  deadbug: {
+    name:'Deadbug', muscles:'Deep core (transversus abdominis), Anterior chain, Hip flexors',
+    phases:[
+      { label:'1. Start', pose:'deadbug', points:['Lie on back – press lower back firmly into the floor','Arms raised vertically above shoulders','Hips and knees at 90° (tabletop position)','Brace – no gap under the lower back. Breathe normally.'] },
+      { label:'2. Lower', pose:'deadbug', points:['Simultaneously lower opposite arm and leg toward the floor','Arm reaches overhead, leg extends forward – do not touch the floor','Lower back must not lift – this is the control criterion','Move slowly: 3-4 seconds down'] },
+      { label:'3. Return', pose:'deadbug', points:['Return the arm and leg to the start position slowly','Brace re-established if lost','Alternate sides for each rep','Never sacrifice lumbar position for range'] },
+    ],
+    joint:[
+      {p:'Lower',j:'Hip',a:'Extension (one side)',m:'Iliopsoas, Rectus femoris (eccentric)'},
+      {p:'Lower',j:'Shoulder',a:'Flexion (opposite)',m:'Anterior deltoid'},
+      {p:'Both',j:'Core',a:'Isometric anti-extension',m:'Transversus abdominis, Multifidus'},
+    ],
+    errors:['Lower back arching off floor','Moving too fast (momentum)','Holding the breath','Partial range used to maintain lumbar position (extend range gradually)']
+  },
+  side_plank: {
+    name:'Side Plank', muscles:'Obliques, Gluteus medius, Lateral chain',
+    phases:[
+      { label:'1. Start', pose:'side_plank', points:['Lie on side. Forearm on floor, elbow under shoulder','Feet stacked or staggered for stability','Body in a straight line from ankle to shoulder','Free arm along body or raised to ceiling'] },
+      { label:'2. Hold', pose:'side_plank', points:['Lift hips off the floor – press forearm into the ground','No hip drop – straight line maintained','Top hip does not rotate forward','Breathe normally. Brace the core and glute med.'] },
+      { label:'3. Progress', pose:'side_plank', points:['Progress to hip dips: lower hip toward floor and return','Or extend top arm and leg for greater challenge','Top leg hip abduction for glute med emphasis','Maintain position quality throughout'] },
+    ],
+    joint:[
+      {p:'Hold',j:'Hip',a:'Abduction (lateral)',m:'Gluteus medius, TFL'},
+      {p:'Hold',j:'Core',a:'Lateral flexion (anti)',m:'Obliques, Quadratus lumborum'},
+    ],
+    errors:['Hip rotation – hips must stay stacked','Hip sag in the middle','Elbow too far from the shoulder','Holding the breath']
+  },
+  farmers_walk: {
+    name:"Farmers Walk / Suitcase Carry", muscles:'Core, Trapezius, Grip, Gluteus medius',
+    phases:[
+      { label:'1. Pick Up', pose:'sq_stand', points:['Deadlift the implements from the floor','Brace trunk before picking up','Full lockout before walking','Shoulders level – do not hike toward the load (suitcase carry)'] },
+      { label:'2. Walk', pose:'stand', points:['Tall posture – do not lean toward or away from the load','Shoulders level, core braced throughout','Normal gait pattern – do not waddle','Eyes forward, chin level'] },
+      { label:'3. Set Down', pose:'sq_bot', points:['Hinge or squat to set the implement down under control','Maintain spine position throughout – do not round','Decelerate the weight, do not drop it','Reset and breathe before the next carry'] },
+    ],
+    joint:[
+      {p:'Walk',j:'Core',a:'Anti-lateral flexion',m:'Obliques, QL (suitcase carry is unilateral)'},
+      {p:'Walk',j:'Shoulder',a:'Stabilisation',m:'Trapezius, Rotator cuff'},
+      {p:'Walk',j:'Grip',a:'Isometric',m:'Finger flexors, Forearm'},
+    ],
+    errors:['Leaning toward the weight (suitcase)','Shrugging the shoulder','Losing posture midway through the carry','Dropping the weight – always lower under control']
+  },
+  nordic: {
+    name:'Nordic Hamstring Curl', muscles:'Hamstrings (biceps femoris), Gluteus maximus',
+    phases:[
+      { label:'1. Start', pose:'nord_up', points:['Kneeling upright, ankles held firmly by a partner (or GHD)','Body upright from knees to shoulders','Arms crossed on chest or hands behind head','Brace the trunk and glutes – do not flex at the hip'] },
+      { label:'2. Descent', pose:'nord_lean', points:['Lower the body forward slowly – 3-4 seconds minimum','Hips stay extended – the movement is at the KNEE not the hip','Feel the hamstrings working eccentrically throughout','Go as far as possible before catching with the hands'] },
+      { label:'3. Return', pose:'nord_up', points:['Use hands to push back to start','Use as little arm assistance as possible as you get stronger','Return to fully upright before the next rep','The ECCENTRIC phase is the injury prevention mechanism – prioritise it'] },
+    ],
+    joint:[
+      {p:'Descent',j:'Knee',a:'Flexion (eccentric)',m:'Biceps femoris, Semimembranosus, Semitendinosus'},
+      {p:'Descent',j:'Hip',a:'Extension (isometric)',m:'Gluteus maximus (stabilising)'},
+    ],
+    errors:['Hipping: flexing at the hip instead of the knee','Lowering too fast – defeats the purpose entirely','Asymmetric descent (one shoulder lower)','Partner not securing ankles firmly enough']
+  },
+  single_leg_balance: {
+    name:'Single-Leg Balance', muscles:'Ankle stabilisers, Gluteus medius, Proprioceptors',
+    phases:[
+      { label:'1. Set-Up', pose:'slb', points:['Stand on one foot, slight bend in the stance knee (10–20°)','Do not lock the knee out','Free leg held slightly forward or to the side','Eyes fixed on a point ahead'] },
+      { label:'2. Hold', pose:'slb', points:['Maintain position for the set duration','Knee tracks over the 2nd/3rd toe – not caving inward','Micro-corrections at the ankle are normal and desired','Upper body still – do not use arms to balance excessively'] },
+      { label:'3. Challenge', pose:'slb', points:['Progress: close eyes (removes visual feedback)','Progress: partner ball toss (reactive balance)','Progress: foam pad or wobble board (proprioceptive)','Ensure quality before progressing difficulty'] },
+    ],
+    joint:[
+      {p:'Hold',j:'Ankle',a:'Proprioceptive control',m:'Peroneals, Tibialis anterior (reactive)'},
+      {p:'Hold',j:'Hip',a:'Abduction (isometric)',m:'Gluteus medius'},
+      {p:'Hold',j:'Knee',a:'Stabilisation',m:'Quadriceps, Hamstrings (co-contraction)'},
+    ],
+    errors:['Knee collapsing inward (valgus) – most important error to correct','Locking the knee','Excessive trunk lean to compensate','Foot rolling inward or outward excessively']
+  },
+  squat_jump_stick: {
+    name:'Squat Jump and Stick', muscles:'Quadriceps, Gluteus maximus, Calves, Hamstrings (landing)',
+    phases:[
+      { label:'1. Load', pose:'sq_mid', points:['Quick descend into a quarter to half squat position','Arms swing back simultaneously to load','Weight through the midfoot, knees tracking over toes','Eccentric loading phase – absorb quickly'] },
+      { label:'2. Jump', pose:'bw_stand', points:['Drive powerfully through both feet','Triple extension: ankle, knee, hip – maximise height','Arms drive upward to assist elevation','Full extension before leaving the ground'] },
+      { label:'3. Land', pose:'jump_land', points:['Land on the balls of the feet, rolling to the heel','Absorb through ankle → knee → hip sequentially – soft landing','Knees track over the toes – no valgus collapse','Stick: hold for 2 seconds – assess stability before the next rep'] },
+    ],
+    joint:[
+      {p:'Takeoff',j:'Hips',a:'Extension (explosive)',m:'Gluteus maximus, Hamstrings'},
+      {p:'Takeoff',j:'Knees',a:'Extension (explosive)',m:'Quadriceps'},
+      {p:'Takeoff',j:'Ankles',a:'Plantarflexion (explosive)',m:'Gastrocnemius, Soleus'},
+      {p:'Landing',j:'Hips',a:'Flexion (eccentric)',m:'Gluteus maximus, Hamstrings'},
+      {p:'Landing',j:'Knees',a:'Flexion (eccentric)',m:'Quadriceps'},
+    ],
+    errors:['Stiff-legged landing (locked knees)','Knee valgus on landing – the most dangerous error','Loud landing – cue "soft feet"','Losing balance on the stick – work on the landing before progressing']
+  },
+};
+
+
+</script>
+<script>if(window.__debug) window.__debug('CHECKPOINT 13: before TECHNICAL MODEL MODAL');</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// TECHNICAL MODEL MODAL
+// ═══════════════════════════════════════════════════════
+function openTech(exId) {
+  const t = TECH[exId];
+  if (!t) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'tech-overlay';
+  overlay.id = 'techOverlay';
+  overlay.onclick = e => { if(e.target===overlay) closeTech(); };
+
+  // Photo strip from UKSCA manual
+  const photos = PHOTOS[exId] || [];
+  const photoStripHTML = photos.length ? `
+    <div class="tech-section-title">📷 UKSCA Manual Photos</div>
+    <div class="photo-strip">
+      ${photos.map((src,i) => `<div class="photo-frame">
+        <img src="${src}" alt="Phase ${i+1}" onerror="this.parentElement.style.display='none'">
+      </div>`).join('')}
+    </div>` : '';
+
+  // Phase text cards (no SVG)
+  const phaseHTML = t.phases.map((ph) => `
+    <div class="phase-card">
+      <div class="phase-card-head">${ph.label}</div>
+      <div class="phase-card-body" style="padding:10px 12px">
+        ${ph.points.map(pt=>`<div class="phase-point">${pt}</div>`).join('')}
+      </div>
+    </div>`).join('');
+
+  const jointHTML = t.joint ? `<table class="jt"><thead><tr><th>Phase</th><th>Joint</th><th>Action</th><th>Primary Muscles</th></tr></thead><tbody>${t.joint.map(j=>`<tr><td>${j.p}</td><td>${j.j}</td><td>${j.a}</td><td>${j.m}</td></tr>`).join('')}</tbody></table>` : '';
+
+  const errHTML = t.errors ? t.errors.map(e=>`<span class="error-chip">⚠ ${e}</span>`).join('') : '';
+
+  overlay.innerHTML = `<div class="tech-modal">
+    <div class="tech-modal-head">
+      <div class="tech-modal-head-info">
+        <div class="tech-modal-title">${t.name}</div>
+        <div class="tech-modal-sub">Primary muscles: ${t.muscles}</div>
+      </div>
+      <button class="tech-close" onclick="closeTech()">✕</button>
+    </div>
+    <div class="tech-body">
+      ${photoStripHTML}
+      <div class="tech-section-title">📐 Coaching Points – Phase by Phase</div>
+      <div class="phase-strip">${phaseHTML}</div>
+      ${t.joint ? `<div class="tech-section-title">🦴 Joint Actions</div>${jointHTML}` : ''}
+      ${t.errors ? `<div class="tech-section-title">⚠️ Common Errors</div><div style="margin-bottom:16px">${errHTML}</div>` : ''}
+      <div style="text-align:right"><button class="btn btn-ghost" style="font-size:13px" onclick="closeTech()">Close</button></div>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+}
+
+function closeTech() {
+  const el = document.getElementById('techOverlay');
+  if (el) el.remove();
+}
+
+
+</script>
+<script>if(window.__debug) window.__debug('CHECKPOINT 14: before PROGRAMME TRACKS – equipment-based');</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// PROGRAMME TRACKS – equipment-based
+// ═══════════════════════════════════════════════════════
+function getTrack(equipment) {
+  const hasBarbell = equipment.includes('Barbells') && equipment.includes('Rack');
+  const hasDumbbells = equipment.includes('Dumbbells');
+  if (hasBarbell) return 'barbell';
+  if (hasDumbbells) return 'dumbbell';
+  return 'bodyweight';
+}
+
+function trackLabel(track) {
+  if (track === 'barbell') return '<span class="track-badge track-bb">🏋️ Barbell Track</span>';
+  if (track === 'dumbbell') return '<span class="track-badge track-db">🥏 Dumbbell Track</span>';
+  return '<span class="track-badge track-bw">💪 Bodyweight Track</span>';
+}
+
+function getTrackPhases(track, goal) {
+  // Bodyweight track: higher reps, tempo manipulation, isometric pauses
+  // Dumbbell track: standard periodisation with moderate loads
+  // Barbell track: percentage-based periodisation
+  const base = goal === 'power' ? POWER_PHASES : PHASES;
+
+  if (track === 'bodyweight') {
+    return {
+      anatomical_adaptation: { ...base.anatomical_adaptation, name:'Anatomical Adaptation', sets:'2–3', reps:'15–20', intensity:'Controlled tempo (3-2-1)', rest:'30–45s', tempo:'3-2-1', description:'Build movement quality with bodyweight. Slow eccentrics and pauses replace external load.' },
+      hypertrophy:           { ...base.hypertrophy, sets:'3–4', reps:'10–15', intensity:'Pause reps + 1½ rep method', rest:'60–75s', tempo:'3-1-2', description:'Increase time under tension through tempo and isometric holds. Volume drives adaptation.' },
+      basic_strength:        { ...base.basic_strength, name:'Strength Endurance', sets:'4–5', reps:'6–10', intensity:'Weighted BW / 4-0-X tempo', rest:'90s', tempo:'4-0-X', description:'Weighted vests, loaded BW, or maximum velocity intent on each rep to drive neural adaptations.' },
+    };
+  }
+  if (track === 'dumbbell') {
+    return {
+      anatomical_adaptation: { ...base.anatomical_adaptation, sets:'3', reps:'12–15', intensity:'Light–moderate (RPE 6–7)', rest:'45–60s', description:'Build movement proficiency with dumbbells. Focus on bilateral symmetry and joint stability.' },
+      hypertrophy:           { ...base.hypertrophy, sets:'3–4', reps:'8–12', intensity:'Moderate (RPE 7–8)', rest:'60–90s', description:'Progressive overload through load and volume. Increase weight when top of rep range is achieved for 2 consecutive sessions.' },
+      basic_strength:        { ...base.basic_strength, sets:'4–5', reps:'5–8', intensity:'Heavy (RPE 8–9)', rest:'2–3 min', description:'Heavier dumbbell work. Emphasis on unilateral strength and controlling heavier loads.' },
+    };
+  }
+  // barbell = standard
+  return base;
+}
+
+
+</script>
+<script>if(window.__debug) window.__debug('CHECKPOINT 15: before MODE SWITCHER');</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// MODE SWITCHER
+// ═══════════════════════════════════════════════════════
+let appMode = 'strength'; // 'strength' | 'ipp'
+
+function switchMode(mode) {
+  appMode = mode;
+  document.getElementById('modeStrength').className = 'mode-tab' + (mode === 'strength' ? ' active' : '');
+  document.getElementById('modeIPP').className = 'mode-tab' + (mode === 'ipp' ? ' active' : '');
+
+  const wizardProgress = document.getElementById('wizardProgress');
+  const progressBar = document.querySelector('.progress-bar-outer');
+  if (mode === 'ipp') {
+    wizardProgress.style.display = 'none';
+    progressBar.style.display = 'none';
+    renderIPP();
+  } else {
+    wizardProgress.style.display = 'flex';
+    progressBar.style.display = 'block';
+    renderStep();
+  }
+}
+
+
+
+</script>
+<script>if(window.__debug) window.__debug('CHECKPOINT 16: before FIFA 11+ DATA');</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// FIFA 11+ DATA
+// ═══════════════════════════════════════════════════════
+const FIFA11 = {
+  meta: { name:"FIFA 11+", duration:"~20 min", frequency:"2–3× per week minimum", equipment:"Cones only", evidence:"Reduces overall injuries by 30–50%, severe injuries by up to 50% when performed ≥ twice per week (Bizzini & Dvorak, 2015).", target:"All outfield players aged 14+. FIFA 11+ Kids for U8–U13." },
+  parts: [
+    {
+      id:"part1", label:"Part 1", title:"Running Exercises", duration:"8 min", style:"running", icon:"🏃",
+      description:"Perform along two parallel lines of cones ~10m apart. Each exercise = 2 lengths (there and back).",
+      exercises: [
+        { id:"run_straight", num:1, name:"Running Straight Ahead", muscle:"General warm-up", dose:"2 lengths", cues:"Tall posture. Relaxed arms. Gradually increase pace each rep. Heel-toe footfall.", progression:"Build to 75% pace on return leg." },
+        { id:"run_hip_out", num:2, name:"Running – Hip Out", muscle:"Hip external rotators · Adductors", dose:"2 lengths", cues:"At each stride, externally rotate the hip (knee out) before planting. Stay light on your feet. Upright trunk.", progression:"Increase stride frequency." },
+        { id:"run_hip_in", num:3, name:"Running – Hip In", muscle:"Hip internal rotators · Adductors", dose:"2 lengths", cues:"At each stride, internally rotate the hip (knee across midline). Light contact. Stay tall.", progression:"Combine hip-in/hip-out in one run." },
+        { id:"run_circle", num:4, name:"Running – Circling Partner", muscle:"Lateral hip stabilisers · Core", dose:"2 min", cues:"Run a figure-of-eight around a stationary partner. Lean into the turn. Swap roles after each length.", progression:"Add reactive direction change on whistle." },
+        { id:"run_jump", num:5, name:"Running with Jumping", muscle:"Quads · Calves · Hamstrings", dose:"2 lengths", cues:"Every 5m perform a two-footed jump. Land softly (ankle→knee→hip). Resume running immediately. Knees over toes on landing.", progression:"Increase jump height. Reduce ground contact time." },
+        { id:"run_bound", num:6, name:"Running with Bounding", muscle:"Glutes · Hamstrings · Calves", dose:"2 lengths", cues:"Exaggerated stride with maximal push-off at each step. Drive the knee up high. Powerful arm drive throughout.", progression:"Increase distance covered per stride." }
+      ]
+    },
+    {
+      id:"part2", label:"Part 2", title:"Strength, Balance & Plyometrics", duration:"10 min", style:"strength", icon:"💪",
+      description:"Six exercises performed in place. Each has 3 difficulty levels. Begin ALL players at Level 1. Progress only when technique is consistently correct.",
+      exercises: [
+        {
+          id:"bench_plank", num:1, name:"The Bench (Plank)", muscle:"Core · Anterior chain · Glutes", techKey:null,
+          youth:"U12: begin with 10-sec holds. Make it a team challenge.", notes:"Foundation of trunk stability. Quality over duration.",
+          levels:[
+            { label:"Level 1 – Static Hold", dose:"3 × 20–30 sec", cues:["Lie face down, rest on forearms and toes","Straight line from ankle to shoulder — hips neither raised nor sagging","Brace the glutes and abdomen","Breathe normally throughout"], errors:["Hips too high (pike)","Lower back sagging","Holding breath"] },
+            { label:"Level 2 – Alternating Leg Lift", dose:"3 × 20 sec each side", cues:["From the hold, slowly raise one leg 10–15cm","Hold 2 sec, lower with control, alternate","Maintain level hips — do not rotate","Steady breathing"], errors:["Hips rotating as leg rises","Raising the leg too high","Rushing"] },
+            { label:"Level 3 – Arm & Leg Lift", dose:"3 × 20 sec each side", cues:["Simultaneously lift opposite arm and leg from the hold","Arm long ahead, leg long behind — 'superhero' line","Hold 2 sec. Keep trunk completely still.","Alternate sides"], errors:["Trunk twisting","Not maintaining full extension","Losing position"] }
+          ]
+        },
+        {
+          id:"sideways_bench", num:2, name:"Sideways Bench (Side Plank)", muscle:"Obliques · Glute med · Lateral chain", techKey:"side_plank",
+          youth:"U12: 10-sec holds. Emphasise the straight-line position above all.", notes:"Critical for knee valgus prevention and lateral chain stability.",
+          levels:[
+            { label:"Level 1 – Static Hold", dose:"3 × 20–30 sec each side", cues:["Lie on side, rest on forearm and side of foot","Straight line from ankle to shoulder — hips not sagging","Free arm on hip or extended upward","Breathe normally"], errors:["Hip dropping","Hips rotating","Neck straining"] },
+            { label:"Level 2 – Hip Dips", dose:"3 × 10 each side", cues:["From the hold, lower the hip toward the floor","Drive back up to the straight line","Controlled — do not bounce","Stay long throughout"], errors:["Partial range","Rotation during the dip","Rushing"] },
+            { label:"Level 3 – Top Leg Raise", dose:"3 × 10 each side", cues:["From the hold, raise the top leg to hip height","Lower with control — do not let it drop","Hip must stay up as the leg raises","Top arm can reach overhead for balance"], errors:["Hip dropping when leg raises","Kicking the leg","Losing straight-line position"] }
+          ]
+        },
+        {
+          id:"hamstring_curl", num:3, name:"Hamstrings – Nordic Curl", muscle:"Hamstrings (eccentric) · Glutes", techKey:"nordic",
+          youth:"U12–U14: Level 1 only. Max 2 sets. Ensure partner secures ankles firmly.", notes:"Most evidence-based exercise in the programme. Reduces hamstring injury risk by up to 50% with consistent use.",
+          levels:[
+            { label:"Level 1 – Isometric Hold", dose:"3 × 3–5 reps (3-sec hold)", cues:["Kneel upright, ankles held firmly by a partner","Lean forward to ~30° from vertical — hold 3 seconds","Return to upright. Hips stay extended throughout.","Movement occurs at the KNEE only — not the hip"], errors:["Flexing at the hip (hipping)","Partner not securing ankles","Collapsing forward passively"] },
+            { label:"Level 2 – Slow Eccentric", dose:"3 × 5–6 reps (3–4 sec lowering)", cues:["From upright kneeling, lower forward as slowly as possible","Catch with hands before reaching the floor","Push back with hands — minimise arm assistance over time","The slow descent IS the training stimulus — never rush it"], errors:["Lowering too fast","Hipping — hips must stay extended","Asymmetric descent (one shoulder lower)"] },
+            { label:"Level 3 – Full Range", dose:"3 × 6–10 reps", cues:["Lower as far as possible under hamstring control before catching","Increase controlled range each week","On return: use minimal arm assistance","Aim: lower almost to the floor under control"], errors:["Sacrificing range for speed","Inconsistent training — adaptation requires repeated stimulus"] }
+          ]
+        },
+        {
+          id:"balance", num:4, name:"Single-Leg Balance", muscle:"Ankle stabilisers · Glute med · Proprioception", techKey:"single_leg_balance",
+          youth:"U8–U12: 15-sec holds, eyes open. Make it a game.", notes:"Proprioceptive deficit is a key ACL risk factor. Regular balance training directly addresses this.",
+          levels:[
+            { label:"Level 1 – Eyes Open", dose:"3 × 30 sec each leg", cues:["Stand on one foot, slight knee bend (10–20°)","Fix eyes on a point at eye level","Micro-corrections at the ankle are normal and beneficial","Do NOT lock the knee — stay alive in the joint"], errors:["Knee collapsing inward — correct immediately","Locking the knee straight","Excessive trunk sway"] },
+            { label:"Level 2 – Eyes Closed", dose:"3 × 30 sec each leg", cues:["Same position but close the eyes","Proprioceptive system now works harder","Partner stands nearby for safety","Note any asymmetry between legs"], errors:["Knee caving inward","Hopping to re-balance — slow down and reset"] },
+            { label:"Level 3 – Ball Toss", dose:"3 × 30 sec each leg", cues:["Balance on one leg while exchanging a ball with a partner","Catching creates a destabilising force — maintain knee alignment","Increase speed and unpredictability progressively","Knee must stay over the 2nd/3rd toe at all times"], errors:["Knee diving inward with each catch","Stopping balance — keep continuous for the full duration"] }
+          ]
+        },
+        {
+          id:"single_leg_squat", num:5, name:"Squats – Single Leg", muscle:"Quads · Glutes · Knee stabilisers", techKey:"single_leg_balance",
+          youth:"U12: Level 1 only, box height 15cm. Focus solely on knee-over-toe alignment.", notes:"Addresses the quad-dominant pattern associated with ACL injury risk.",
+          levels:[
+            { label:"Level 1 – Box Squat", dose:"3 × 10 each leg", cues:["Stand in front of a low box (20–30cm)","Lower onto the box slowly — sit, do not drop","Stand up by driving through the working heel","Knee must track over the 2nd/3rd toe — NO inward collapse"], errors:["Knee caving inward — correct immediately","Dropping onto the box","Excessive forward trunk lean"] },
+            { label:"Level 2 – Single-Leg Squat", dose:"3 × 10 each leg", cues:["Stand on one leg with slight forward trunk lean","Lower into a single-leg squat — aim for thigh parallel","Drive through the heel to stand","Arms extended for balance initially"], errors:["Knee valgus — do not proceed if present","Only squatting very shallow","Excessive trunk lean"] },
+            { label:"Level 3 – Squat + Hop", dose:"3 × 5 each leg", cues:["Perform a single-leg squat then drive up into a small hop","Land on the same foot — absorb ankle→knee→hip","Stick for 2 seconds — assess stability","Only progress when Level 2 knee alignment is consistently good"], errors:["Knee valgus on landing","Stiff-leg landing — always absorb","Losing balance on the stick"] }
+          ]
+        },
+        {
+          id:"jumping", num:6, name:"Jumping & Landing", muscle:"Full lower limb · Hamstrings · Glutes (landing)", techKey:"squat_jump_stick",
+          youth:"U8–U12: Level 1 only, very low step (10cm). Emphasise 'land like a cat'.", notes:"Plyometric training with correct landing mechanics directly reduces ACL injury risk.",
+          levels:[
+            { label:"Level 1 – Box Jump (Two Feet)", dose:"3 × 10", cues:["Jump onto a low box (20–30cm) with two feet","Land softly — absorb ankle→knee→hip sequentially","Step down between reps — do not jump down","Focus entirely on a quiet, controlled landing, knees over toes"], errors:["Loud landing (stiff legs)","Knee valgus on landing","Jumping down rather than stepping"] },
+            { label:"Level 2 – Bounding", dose:"3 × 6", cues:["Bound forward powerfully from two feet","Land on two feet — absorb and immediately bound again","Aim for distance and height","Knees over toes. Arms drive up to assist."], errors:["Stiff landing between bounds","Knee valgus","Rushing — quality over speed"] },
+            { label:"Level 3 – Single-Leg Box Jump", dose:"3 × 5 each leg", cues:["Jump from one foot onto the box","Land on two feet — absorb well","Step back down, reset, repeat","Only progress when two-foot landing is quiet and controlled"], errors:["Landing on a stiff knee","Knee valgus on landing","Losing balance — reduce box height"] }
+          ]
+        }
+      ]
+    },
+    {
+      id:"part3", label:"Part 3", title:"Running – High Intensity", duration:"2 min", style:"running", icon:"⚡",
+      description:"Three high-intensity running exercises. Each = 2 lengths at 80–100% pace. This is match-relevant intensity.",
+      exercises: [
+        { id:"sprint_straight", num:1, name:"Sprinting Straight Ahead", muscle:"Full running chain", dose:"2 × full pitch length", cues:"Build progressively from jog to near-maximal sprint. Upright posture, powerful arm drive. Decelerate over final 10m — do not stop abruptly.", progression:"Challenge yourself to reach maximal speed by the halfway point." },
+        { id:"sprint_cut", num:2, name:"Sprint + Plant & Cut", muscle:"Lateral hip stabilisers · Quads · Ankle", dose:"2 lengths (cut every 5m)", cues:"Sprint to cone, plant the outside foot and cut sharply. Planted knee must track over the toe — NO inward collapse. Maintain speed through the cut. Alternate direction each length.", progression:"Reactive cuts on partner signal." },
+        { id:"sprint_bound", num:3, name:"Sprint + Bounding", muscle:"Glutes · Hamstrings · Calves", dose:"2 lengths", cues:"Intersperse maximal sprint efforts with exaggerated bounding strides. On bounds: drive the knee up high, push powerfully off each foot, maximise ground coverage per stride. Return to sprint and repeat.", progression:"Increase bounding power output." }
+      ]
+    }
+  ]
+};
+
+
+</script>
+<script>if(window.__debug) window.__debug('CHECKPOINT 17: before IPP RENDERER');</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// IPP RENDERER
+// ═══════════════════════════════════════════════════════
+function renderIPP() {
+  const data = FIFA11;
+  const content = document.getElementById('appContent');
+
+  let html = `
+  <div class="ipp-hero">
+    <div style="position:relative;z-index:1">
+      <div class="ipp-hero-title">⚽ ${data.meta.name} – Injury Prevention Programme</div>
+      <div class="ipp-hero-sub">${data.meta.evidence}</div>
+      <div class="ipp-hero-badges">
+        <span class="ipp-hero-badge">⏱ ${data.meta.duration}</span>
+        <span class="ipp-hero-badge">📅 ${data.meta.frequency}</span>
+        <span class="ipp-hero-badge">🏟 ${data.meta.equipment}</span>
+        <span class="ipp-hero-badge">👥 ${data.meta.target}</span>
+      </div>
+    </div>
+  </div>
+  <div class="ipp-print-header" style="display:none">
+    <div style="font-size:18px;font-weight:900;color:var(--primary);margin-bottom:4px">⚽ FIFA 11+ Injury Prevention Programme</div>
+    <div style="font-size:12px;color:var(--muted)">Complete before every training session and match.</div>
+  </div>
+  <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap" class="no-print">
+    <button class="btn btn-ghost" onclick="window.print()">🖨 Print Protocol</button>
+    <button class="btn btn-ghost" onclick="expandAllIPP()">📂 Expand All</button>
+    <button class="btn btn-ghost" onclick="collapseAllIPP()">📁 Collapse All</button>
+  </div>`;
+
+  for (const part of data.parts) {
+    html += `
+    <div class="ipp-phase-header ${part.style}" onclick="toggleIPPPhase('ipp_part_${part.id}')">
+      <div class="ipp-phase-num">${part.icon}</div>
+      <div>
+        <div class="ipp-phase-title">${part.label}: ${part.title}</div>
+        <div class="ipp-phase-meta">${part.description}</div>
+      </div>
+      <div class="ipp-phase-duration">${part.duration}</div>
+    </div>
+    <div id="ipp_part_${part.id}">`;
+
+    for (const ex of part.exercises) {
+      const firstDose = ex.levels ? ex.levels[0].dose : ex.dose;
+      html += `<div class="ipp-ex-card">
+        <div class="ipp-ex-header" onclick="toggleIPPEx('ipp_ex_${ex.id}')">
+          <div class="ipp-ex-num">${ex.num}</div>
+          <div style="flex:1">
+            <div class="ipp-ex-name">${ex.name}${ex.techKey ? ` <button class="tech-btn no-print" onclick="event.stopPropagation();openTech('${ex.techKey}')" style="font-size:11px;padding:3px 8px">📐 Tech</button>` : ''}</div>
+            <div class="ipp-ex-muscle">${ex.muscle}</div>
+          </div>
+          <div class="ipp-ex-time">${firstDose}</div>
+        </div>
+        <div class="ipp-ex-body" id="ipp_ex_${ex.id}" style="display:none">`;
+
+      if (ex.levels) {
+        ex.levels.forEach(lv => {
+          html += `<div style="margin-bottom:10px;padding:12px;background:#f8faff;border-radius:8px;border-left:3px solid var(--accent)">
+            <div style="font-size:12px;font-weight:800;color:var(--primary);margin-bottom:4px">${lv.label}</div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px">📋 ${lv.dose}</div>
+            ${lv.cues.map(c=>`<div style="font-size:12px;padding:3px 0;border-bottom:1px solid #f1f5f9">✓ ${c}</div>`).join('')}
+            ${lv.errors ? `<div style="margin-top:8px">${lv.errors.map(e=>`<span class="error-chip" style="font-size:11px">⚠ ${e}</span>`).join('')}</div>` : ''}
+          </div>`;
+        });
+      } else {
+        html += `<div style="font-size:13px;line-height:1.7;margin-bottom:10px">${ex.cues}</div>
+          <div style="font-size:12px;color:var(--muted)">📈 <strong>Progression:</strong> ${ex.progression}</div>`;
+      }
+
+      if (ex.notes) html += `<div style="margin-top:10px;font-size:11px;color:var(--muted);font-style:italic;padding-top:8px;border-top:1px solid var(--border)">📌 ${ex.notes}</div>`;
+      if (ex.youth) html += `<div style="margin-top:8px;font-size:11px;background:#fefce8;border:1px solid #fef08a;border-radius:6px;padding:6px 10px">🧒 <strong>Youth:</strong> ${ex.youth}</div>`;
+
+      html += `</div></div>`;
+    }
+    html += `</div>`;
+  }
+
+  html += `<div style="margin-top:24px;padding:16px;background:var(--card);border-radius:var(--radius);border:1px solid var(--border)" class="no-print">
+    <div style="font-size:14px;font-weight:700;color:var(--primary);margin-bottom:8px">📋 Protocol Notes</div>
+    <div style="font-size:13px;color:var(--text);line-height:1.8">
+      <strong>Frequency:</strong> Minimum 2× per week. Perform before EVERY training session and match.<br>
+      <strong>Progression:</strong> Move players to the next level only when technique is consistently correct.<br>
+      <strong>Compliance:</strong> ≥1.5 sessions/week required for significant injury risk reduction (Bizzini &amp; Dvorak, 2015).<br>
+      <strong>Coach role:</strong> Observe and correct technique — especially knee alignment during single-leg work.
+    </div>
+  </div>`;
+
+  content.innerHTML = html;
+}
+
+function toggleIPPPhase(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+function toggleIPPEx(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+function expandAllIPP() {
+  document.querySelectorAll('[id^="ipp_part_"],[id^="ipp_ex_"]').forEach(el => el.style.display = 'block');
+}
+function collapseAllIPP() {
+  document.querySelectorAll('[id^="ipp_ex_"]').forEach(el => el.style.display = 'none');
+}
+
+// ═══════════════════════════════════════════════════════
+// TOUCH RELIABILITY FALLBACK (iOS Safari / Amazon Silk)
+// Some mobile browsers fail to fire a synthetic 'click' after
+// touch in certain layouts. This guarantees taps still work.
+// ═══════════════════════════════════════════════════════
+(function () {
+  let touchHandled = false;
+  document.addEventListener('touchend', function (e) {
+    const el = e.target.closest('[onclick]');
+    if (!el) return;
+    touchHandled = true;
+    setTimeout(() => { touchHandled = false; }, 500);
+    e.preventDefault();
+    const fn = el.getAttribute('onclick');
+    if (fn) {
+      try { (0, eval)(fn); } catch (err) { console.error('Tap handler error:', err); }
+    }
+  }, { passive: false });
+
+  document.addEventListener('click', function (e) {
+    if (touchHandled) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+})();
+
+
+</script>
+<script>if(window.__debug) window.__debug('CHECKPOINT 18: before INIT');</script>
+<script>
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+renderStep();
+</script>
+<script>if(window.__debug) window.__debug('CHECKPOINT 19: ALL SECTIONS LOADED OK');</script>
+
+</body>
+</html>
